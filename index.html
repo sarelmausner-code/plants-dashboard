@@ -68,6 +68,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
 .bar span{color:var(--mute);margin-inline-end:4px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}
+.grp{margin-inline-start:auto;order:9}
+.rh{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:14px 0 -4px;padding-bottom:6px;border-bottom:2px solid var(--leaf2)}
+.rh h2{font-size:26px}
+.rh span{color:var(--mute);font-size:15px}
 .chip[aria-pressed=true]{background:var(--leaf2);border-color:var(--leaf2);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
@@ -131,7 +135,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
     <div class="head">
       <div>
         <h1>הצמחים שלי</h1>
-        <p id="sum">11 צמחים בבית</p>
+        <p id="sum">17 צמחים בבית</p>
       </div>
       <div class="ctl">
       <label class="wdl" for="wd">יום השקיה קבוע<select id="wd"><option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select></label>
@@ -156,6 +160,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
   <div class="wrap">
     <div class="bar" role="group" aria-label="סינון">
       <span>הצג:</span>
+      <button class="chip grp" id="grp" aria-pressed="true">קיבוץ לפי חדר</button>
       <button class="chip" data-f="all" aria-pressed="true">הכל</button>
       <button class="chip" data-f="due" aria-pressed="false">צריכים מים</button>
       <button class="chip" data-f="low" aria-pressed="false">מסתדרים באור נמוך</button>
@@ -171,7 +176,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 <tr><td>קושי</td><td>כמה קשה לגדל אותו בבית</td><td>קל מאוד</td><td>מאתגר</td><td>לא, 1 הכי טוב</td></tr>
 <tr><td>צמיחה</td><td>קצב הצמיחה בעונת הגידול</td><td>איטי מאוד</td><td>מהיר מאוד</td><td>לא טוב ולא רע: קצב</td></tr>
 </tbody></table></div></details>
-    <p class="foot">הזיהוי נעשה מהתמונות. בקורדילינה, בקלנכואה, בפייפר ובאלוי הזיהוי משוער, אבל הנחיות הטיפול מתאימות גם לקרובים שלהם. מרווחי ההשקיה הם נקודת התחלה: תמיד לבדוק את האדמה עם האצבע.</p>
+    <p class="foot">הזיהוי נעשה מהתמונות. בקורדילינה, בקלנכואה, בפייפר, באלוי, בסדומים ובסנציו הזיהוי משוער, אבל הנחיות הטיפול מתאימות גם לקרובים שלהם. מרווחי ההשקיה הם נקודת התחלה: תמיד לבדוק את האדמה עם האצבע.</p>
   </div>
 </section>
 
@@ -346,25 +351,115 @@ prop:'להפריד חוטרים עם קצת שורשים בזמן העברת ע�
 prob:'עלים רכים ושקופים בבסיס: עודף מים. קצוות יבשים: צמא ממושך או מעבר פתאומי לשמש חזקה.',
 tox:'כמו צמחי אלוי אחרים, עלול לגרום להקאות ולשלשול אצל חיות שלועסות אותו. עדיף להרחיק.',
 fun:'בניגוד לרוב האלויים, הוא פורח בקלות בבית: בסוף האביב יוצא גבעול גבוה עם פרחים כתומים-אדומים בצורת צינור.',
-mine:'נראה בריא וקומפקטי. העציץ הקרמי הקטן כנראה בלי ניקוז, ויש טחב על פני האדמה, אז להשקות במשורה ולבדוק שהאדמה יבשה לפני כל השקיה.'}
+mine:'נראה בריא וקומפקטי. העציץ הקרמי הקטן כנראה בלי ניקוז, ויש טחב על פני האדמה, אז להשקות במשורה ולבדוק שהאדמה יבשה לפני כל השקיה.'},
+{id:'fitt',img:'img/v2/fittonia.jpg',name:'פיטוניה',alias:'צמח העצבים: לבנה ואדומה בעציץ אחד',lat:'Fittonia albivenis',room:'מקלחת',wk:[1,1],m:[4,2,5,2,3,3],low:1,easy:0,pet:1,
+desc:'ממשפחת הקנתיים, מיערות הגשם של פרו. עלים עם רשת עורקים בולטת: לבנה בצמח אחד וורודה-אדומה בשני. שני הצמחים חולקים עציץ אחד, והטיפול בהם זהה. צמח קטן ונמוך שמתאים במיוחד למקלחת בזכות הלחות.',
+water:'אוהבת אדמה לחה כל הזמן. כשהיא צמאה היא "מתעלפת": כל העלים צונחים בבת אחת, ומתאוששים תוך שעה אחרי השקיה. עדיף לא להגיע לזה לעתים קרובות. בקיץ לבדוק גם באמצע השבוע.',
+light:'אור נמוך עד בינוני מפוזר. שמש ישירה שורפת את העלים ומדהה את הצבע.',
+fert:'חצי ריכוז פעם בחודש באביב ובקיץ. בחורף בלי דישון.',
+temp:'18–27°C. לא אוהבת קור ולא זרם אוויר ממזגן.',
+hum:'גבוהה מאוד. במקלחת היא במקום אידאלי. בחדר יבש העלים מסתלסלים ומתייבשים.',
+hard:'רגישה ליובש ולאוויר יבש, אבל מתאוששת מהר.',
+grow:'בינוני. מתפשטת לרוחב, ועם הזמן הגבעולים מתארכים.',
+prune:'לצבוט קצוות כדי שתישאר צפופה. להסיר את השיבולות הקטנות של הפרחים, כדי שהאנרגיה תלך לעלים.',
+prop:'ייחור קצה עם 2–3 זוגות עלים בכוס מים, או באדמה לחה מתחת לשקית שקופה. שורשים תוך 2–3 שבועות. גבעולים שנוגעים באדמה משתרשים לבד.',
+prob:'עלים מסתלסלים ופריכים: אוויר יבש או צמא. גבעולים רכים ושחורים בבסיס: עודף מים. צבע דהוי: יותר מדי שמש.',
+tox:'לא רעילה לבני אדם ולחיות מחמד.',
+fun:'הכינוי "צמח העצבים" בא מרשת העורקים, שנראית כמו מערכת עצבים. היא מתעלפת כשהיא צמאה וקמה לתחייה אחרי השקיה.',
+mine:'שתי הפיטוניות נראות בריאות ומלאות. כדאי לבדוק אם לעציץ הצפרדעים יש חור ניקוז, ואם לא, להשקות בכמות קטנה. המקלחת מקום מצוין בשבילן, כל עוד מגיע אליהן קצת אור יום.'},
+{id:'ghost',img:'img/v2/ghost.jpg',name:'צמח רפאים',alias:'גרפטוסדום',lat:'Graptopetalum / Graptosedum',wk:[2,4],m:[1,5,1,5,1,3],low:0,easy:1,pet:1,
+desc:'סוקולנט ממשפחת הטבוריים. רוזטות של עלים בשרניים בגוון ירוק-ורוד על גבעולים שמתארכים ונשפכים עם הזמן. ככל שהוא מקבל יותר שמש, הוא ורוד יותר.',
+water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את הרוזטות.',
+light:'שמש ישירה, כמה שיותר. אדן חלון דרומי או מערבי, או מרפסת.',
+fert:'דשן לקקטוסים בחצי ריכוז, 2–3 פעמים באביב ובקיץ.',
+temp:'5–35°C. עמיד לקור ולחום, אבל לא לקור יחד עם רטיבות.',
+hum:'נמוכה.',
+hard:'עמיד מאוד. רגיש רק לעודף מים.',
+grow:'בינוני. הגבעולים מתארכים ומוציאים רוזטות חדשות לאורכם.',
+prune:'גבעול שהתארך מדי אפשר לחתוך מעל עלה ולשתול את הראש בחזרה בעציץ.',
+prop:'מהקלים שיש: עלה שנושר מוציא שורשים וצמחון קטן לבד, כשהוא מונח על האדמה.',
+prob:'עלים רכים ושקופים: עודף מים. רווחים גדולים בין העלים: חוסר אור. עלים מקומטים: צמא.',
+tox:'לא רעיל.',
+fun:'העלים נושרים בקלות כשנוגעים בהם, וזו הדרך שלו להתרבות בטבע: כל עלה שנופל הופך לצמח חדש.',
+mine:'נראה בריא, עם קצוות ורודים יפים. רואים באדמה צמחונים קטנים שכבר צמחו מעלים שנשרו. כדאי לבדוק שלעציץ יש חור ניקוז.'},
+{id:'kalt',img:'img/v2/kalt.jpg',name:'אוזן חתול',alias:'קלנכואה טומנטוזה',lat:'Kalanchoe tomentosa',wk:[2,4],m:[1,4,1,4,2,2],low:0,easy:1,pet:0,
+desc:'סוקולנט ממדגסקר. עלים מכוסים פלומה כסופה רכה, עם כתמים חומים על השיניים בשולי העלה. הכתמים האלה טבעיים ולא מחלה.',
+water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את העלים, כי מים נתקעים בפלומה.',
+light:'אור בהיר עם מעט שמש. אדן חלון מואר מתאים.',
+fert:'דשן לקקטוסים בחצי ריכוז, 2–3 פעמים באביב ובקיץ.',
+temp:'10–30°C. מתחת ל-10°C היא סובלת.',
+hum:'נמוכה.',
+hard:'עמידה ליובש, רגישה לקור, לגשם ולעודף מים.',
+grow:'איטי. מוציאה עלים חדשים מהקודקוד ומתעבה לאט.',
+prune:'לקצר אם היא מתארכת. להסיר עלים פגועים מהבסיס.',
+prop:'עלה או ייחור, לתת להם להתייבש יומיים ולשתול באדמה יבשה.',
+prob:'עלים רכים ומשחירים: עודף מים או רטיבות על העלים. התארכות: חוסר אור.',
+tox:'רעילה לחתולים ולכלבים, כמו כל הקלנכואות.',
+fun:'הפלומה מחזירה חלק מקרני השמש ומקטינה התאדות. זה מעין בגד נגד שמש ויובש.',
+mine:'כמה עלים תחתונים פגועים, ויש אדמה על העלים מהשתילה. לנקות במברשת רכה ויבשה, לא במים. את העלים הפגועים אפשר להסיר.'},
+{id:'lime',img:'img/v2/sedumlime.jpg',name:'סדום ליים',alias:'סדום זהוב',lat:"Sedum makinoi 'Ogon' (משוער)",wk:[1,2],m:[2,4,2,3,2,4],low:0,easy:1,pet:1,
+desc:'סדום זוחל ונשפך עם עלים עגולים וקטנים בירוק-ליים זוהר. מתאים לעציץ תלוי או לאדן.',
+water:'בקיץ כל שבוע, בחורף כל שבועיים. פחות סוקולנטי מרוב הסדומים, אז לא לתת לו להתייבש לזמן רב.',
+light:'אור בהיר עם שמש בוקר. שמש צהריים חזקה בקיץ שורפת את הצבע.',
+fert:'חצי ריכוז פעם בחודש באביב ובקיץ.',
+temp:'5–30°C.',
+hum:'נמוכה עד בינונית.',
+hard:'בינונית. רגיש לשמש חזקה ולעודף מים.',
+grow:'מהיר. מתפשט ונשפך מעבר לשולי העציץ.',
+prune:'לקצר גבעולים מתארכים כדי שיישאר צפוף.',
+prop:'כל קצה גבעול משתרש על אדמה לחה.',
+prob:'צבע מוריק וגבעולים מתארכים: חוסר אור. עלים שרופים: שמש צהריים.',
+tox:'נחשב לא רעיל.',
+fun:'Ogon פירושו "זהב" ביפנית. באור חלש הצבע הזוהר מוריק.',
+mine:'נראה בריא ובצבע טוב. כמה גבעולים מתארכים, סימן שהוא מחפש עוד אור, אז אדן החלון הוא המקום הנכון בשבילו.'},
+{id:'sblue',img:'img/v2/sedumblue.jpg',name:'סדום כחלחל',alias:'זיהוי מתוקן: קודם זיהיתי אותו כקורנית',lat:'Sedum hispanicum / dasyphyllum (משוער)',wk:[2,4],m:[1,5,1,4,1,4],low:0,easy:1,pet:1,
+desc:'סדום זוחל עם עלים זעירים ובשרניים בגוון כחלחל-אפור, על גבעולים דקים שיוצרים כרית צפופה. בצילום מקרוב רואים שהעלים בשרניים, ולכן זה כנראה סדום ולא תימין. אם לשפשף עלה ויש ריח של תימין, הזיהוי הקודם היה נכון.',
+water:'רק כשהאדמה יבשה. בקיץ כל שבועיים, בחורף כל 4 שבועות.',
+light:'שמש ישירה. באור חלש הגבעולים מתארכים והכרית נפתחת באמצע.',
+fert:'כמעט לא צריך. פעם-פעמיים בעונת הצמיחה, בחצי ריכוז.',
+temp:'0–35°C. עמיד מאוד לקור.',
+hum:'נמוכה.',
+hard:'עמיד, רגיש לעודף מים ולחוסר אור.',
+grow:'מהיר. מתפשט לכל הכיוונים ונשפך משולי העציץ.',
+prune:'להסיר גבעולים יבשים מהמרכז. לגזום קצוות מתארכים.',
+prop:'כל פיסת גבעול שנופלת על אדמה משתרשת.',
+prob:'מרכז מצהיב ויבש: מים שנשארים במרכז הכרית, או חוסר אור. גבעולים ארוכים ודלילים: חוסר אור.',
+tox:'נחשב לא רעיל.',
+fun:'באנגלית סדומים נקראים Stonecrop, "גדל על אבנים", כי בטבע הם צומחים בסדקים של סלעים.',
+mine:'במרכז העציץ יש גבעולים מצהיבים ויבשים. להסיר אותם בעדינות, לתת לאדמה להתייבש לגמרי בין השקיות, ולהשקות בשוליים ולא במרכז הכרית.'},
+{id:'senecio',img:'img/v2/senecio.jpg',name:'סנציו אצבעות',alias:'אצבעות ירוקות',lat:'Senecio barbertonicus (משוער)',wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
+desc:'סוקולנט מדרום אפריקה עם עלים גליליים, ירוקים בהירים ומחודדים, שמכוונים כלפי מעלה. עם השנים יכול להפוך לשיח קטן.',
+water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. עציץ קטן מתייבש מהר יחסית.',
+light:'שמש ישירה. באור חלש העלים מתארכים ונוטים הצידה.',
+fert:'דשן לקקטוסים בחצי ריכוז, 2–3 פעמים באביב ובקיץ.',
+temp:'5–35°C.',
+hum:'נמוכה.',
+hard:'עמיד ליובש ולחום, רגיש לעודף מים.',
+grow:'בינוני.',
+prune:'לקצר ענפים מתארכים כדי שיישאר קומפקטי.',
+prop:'ייחור קצה, לתת לו להתייבש יום ולשתול באדמה יבשה.',
+prob:'עלים רכים ומצהיבים: עודף מים. התארכות ונטייה: חוסר אור.',
+tox:'רעיל לחיות מחמד: צמחי סנציו מכילים אלקלואידים שפוגעים בכבד.',
+fun:'בחורף-אביב הוא פורח בפרחים צהובים קטנים עם ריח דבש.',
+mine:'נראה בריא, עם עלים זקופים בצבע טוב. העציץ הדקורטיבי כנראה בלי חור ניקוז, אז להשקות במשורה.'}
 ];
 const DAY=864e5,KEY='plants-watered-v1';
 const today=new Date();today.setHours(0,0,0,0);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10};
+const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10,fitt:3,ghost:10,kalt:12,lime:4,sblue:9,senecio:15};
 let log={};
 try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
 const mo=today.getMonth();
 let season=(mo>=10||mo<=2)?1:0;
-let filter='all';
+let filter='all',group=true;try{group=localStorage.getItem('plants-group')!=='0'}catch(e){}
 const RK='plants-rooms-v1',AK='plants-room-of-v1';
 let rooms=['סלון','מטבח','פינת אוכל','חדר שינה','חדר עבודה','מקלחת','מרפסת','כניסה'],roomOf={},rf='all',rmOpen=false;
 try{const a=JSON.parse(localStorage.getItem(RK)||'null');if(Array.isArray(a))rooms=a;roomOf=JSON.parse(localStorage.getItem(AK)||'{}')||{}}catch(e){}
 const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rOf=p=>rooms.includes(roomOf[p.id])?roomOf[p.id]:'';
+const rOf=p=>{const v=(p.id in roomOf)?roomOf[p.id]:(p.room||'');return rooms.includes(v)?v:''};
 const inRoom=p=>rf=='all'||(rf=='none'?!rOf(p):rOf(p)==rf);
 const vis=()=>P.filter(inRoom);
 const roomSel=p=>`<select class="roomsel" data-room="${p.id}" aria-label="החדר של ${p.name}"><option value="">ללא חדר</option>${rooms.map(r=>`<option value="${esc(r)}"${rOf(p)==r?' selected':''}>${esc(r)}</option>`).join('')}</select>`;
@@ -402,14 +497,18 @@ function week(){
 }
 function cards(){
   const list=vis().filter(p=>filter=='all'||(filter=='due'&&slot(p)==0)||(filter=='low'&&p.low)||(filter=='easy'&&p.easy)||(filter=='pet'&&p.pet===1)).sort((a,b)=>slot(a)-slot(b)||wk(a)-wk(b));
-  $('#grid').innerHTML=list.length?list.map(p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p);
+  const card=p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p);
     return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${k?k+'<small>'+(k==1?'שבוע':'שבועות')+'</small>':'<span class="nw">השבוע</span>'}</b></div></div>
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
     <div class="st ${c}">${t}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
     <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span>${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
-    <div class="acts"><button class="btn w" data-w="${p.id}">השקיתי היום</button><button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`}).join(''):'<p>אין צמחים שמתאימים לסינון הזה.</p>';
+    <div class="acts"><button class="btn w" data-w="${p.id}">השקיתי היום</button><button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`};
+  if(!list.length){$('#grid').innerHTML='<p>אין צמחים שמתאימים לסינון הזה.</p>';return}
+  if(group&&rf=='all'){const keys=[...rooms.filter(r=>list.some(p=>rOf(p)==r)),...(list.some(p=>!rOf(p))?['']:[])];
+    $('#grid').innerHTML=keys.map(k=>{const g=list.filter(p=>rOf(p)==k);return `<div class="rh"><h2>${k?esc(k):'ללא חדר'}</h2><span>${g.length} צמחים</span></div>`+g.map(card).join('')}).join('')}
+  else $('#grid').innerHTML=list.map(card).join('');
 }
 function open(id){
   const p=P.find(x=>x.id==id),[c,t]=status(p);
@@ -433,11 +532,12 @@ document.addEventListener('click',e=>{
   if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
   const rc=e.target.closest('[data-rf]'),rd=e.target.closest('[data-rdel]');
   if(rc){rf=rc.dataset.rf;render();return}
+  if(e.target.id=='grp'){group=!group;e.target.setAttribute('aria-pressed',group);try{localStorage.setItem('plants-group',group?'1':'0')}catch(x){}cards();return}
   if(e.target.id=='rmgt'){rmOpen=!rmOpen;roomBar();return}
-  if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)delete roomOf[k]});saveR();render();return}
+  if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)roomOf[k]=''});saveR();render();return}
   if(e.target.id=='close'||e.target.id=='sheet')close();
 });
-document.addEventListener('change',e=>{const s=e.target.closest('[data-room]');if(!s)return;if(s.value)roomOf[s.dataset.room]=s.value;else delete roomOf[s.dataset.room];saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-room]');if(!s)return;roomOf[s.dataset.room]=s.value;saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
 $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}render()});
