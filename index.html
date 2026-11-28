@@ -620,6 +620,7 @@ $('#syncp').addEventListener('submit',e=>{e.preventDefault();const v=$('#scode')
   code=v;try{localStorage.setItem('plants-sync-code',code)}catch(x){}ready=false;pull().then(listen);$('#smsg').textContent='מחובר. קישור למכשיר נוסף: '+location.origin+location.pathname+'#k='+code});
 $('#soff').addEventListener('click',()=>{code='';ready=false;try{localStorage.removeItem('plants-sync-code')}catch(x){}if(es){es.close();es=null}setSt('off');$('#scode').value='';$('#smsg').textContent='הסנכרון כובה במכשיר הזה. הנתונים נשארים בו.'});
 if(code){pull().then(listen)}
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#k=([a-z0-9]{16,40})$/);if(!m)return;code=m[1];try{localStorage.setItem('plants-sync-code',code)}catch(x){}history.replaceState(null,'',location.pathname);ready=false;pull().then(listen)});
 }
 </script>
 <script>document.querySelectorAll('.stack td').forEach(c=>{c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent})</script>
