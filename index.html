@@ -477,7 +477,8 @@ const DAY=864e5,KEY='plants-watered-v1';
 const today=new Date();today.setHours(0,0,0,0);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10,fitt:3,ghost:10,kalt:12,lime:4,sblue:9,senecio:15};
-let log={};
+let log={},prev={};
+try{prev=JSON.parse(localStorage.getItem('plants-prev')||'{}')||{}}catch(e){}
 try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
 const DB='https://plants-dashboard-4bcae-default-rtdb.europe-west1.firebasedatabase.app/h/';
@@ -485,9 +486,9 @@ let code='m3ttd4o77yz23y8hnpjd',syncSt='off',lastPush=0,pushT=0,es=null,ready=fa
 const docUrl=()=>DB+code+'.json';
 const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור',off:''}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
 function push(){if(!code||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{lastPush=Date.now();setSt('busy');
-  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
+  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
 function applyDoc(d){if(!d||!d.updated||d.updated<=lastPush)return;
-  log=d.log||{};P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
+  log=d.log||{};prev=d.prev||{};try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
   if(Array.isArray(d.rooms))rooms=d.rooms;roomOf=d.roomOf||{};if(d.wd!=null)wd=+d.wd;
   try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf));localStorage.setItem('plants-wday',wd)}catch(e){}
   const w=document.getElementById('wd');if(w)w.value=wd;render();
@@ -498,7 +499,7 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull()});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}push()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
 let season=(mo>=10||mo<=2)?1:0;
 let filter='all',group=true;try{group=localStorage.getItem('plants-group')!=='0'}catch(e){}
@@ -511,7 +512,6 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rOf=p=>{const v=(p.id in roomOf)?roomOf[p.id]:(p.room||'');return rooms.includes(v)?v:''};
 const inRoom=p=>rf=='all'||(rf=='none'?!rOf(p):rOf(p)==rf);
 const vis=()=>P.filter(inRoom);
-const prev={};
 const done=p=>log[p.id]==fmt(today);
 const wBtn=(p,fx)=>done(p)
   ?`<button class="btn w ok" data-w="${p.id}" aria-pressed="true" title="לחיצה נוספת מבטלת"${fx?' style="flex:none"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>הושקה היום</button>`
@@ -599,7 +599,7 @@ function close(){$('#sheet').classList.remove('on')}
 function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();cards()}
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');
-  if(w){const id=w.dataset.w;if(log[id]==fmt(today)){if(prev[id]){log[id]=prev[id];delete prev[id]}}else{prev[id]=log[id];log[id]=fmt(today)}save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
+  if(w){const id=w.dataset.w;if(log[id]==fmt(today)){const P0=P.find(x=>x.id==id);log[id]=prev[id]&&prev[id]!=fmt(today)?prev[id]:fmt(new Date(today-wk(P0)*7*DAY));delete prev[id]}else{prev[id]=log[id];log[id]=fmt(today)}save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
   if(o){open(o.dataset.o);return}
   if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
   const rc=e.target.closest('[data-rf]'),rd=e.target.closest('[data-rdel]');
