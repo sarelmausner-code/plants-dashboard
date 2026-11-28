@@ -78,6 +78,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .day.today .pin{background:#dcebe1}
 .pin img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}
 .pin span{font-size:13px;line-height:1.2}
+.pin small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.psep{border:0;border-top:1px dashed rgba(255,255,255,.3);margin:2px 0;width:100%}
+.day.today .psep{border-top-color:rgba(29,84,51,.3)}
 .pin.late{box-shadow:inset 0 0 0 2px var(--due)}
 .empty{font-size:13px;opacity:.6}
 .note{font-size:13px;color:#cfe3d5;margin:12px 0 0}
@@ -548,9 +551,11 @@ const $=s=>document.querySelector(s);
 
 function week(){
   const cols=[[],[],[],[]];
+  const ro=p=>{const v=rOf(p);return v?rooms.indexOf(v):999};
   vis().forEach(p=>{const k=slot(p);if(k<4)cols[k].push(p)});
+  cols.forEach(c=>c.sort((a,b)=>ro(a)-ro(b)));
   $('#week').innerHTML=cols.map((c,i)=>{const d=new Date(W0()+i*7*DAY);
-    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small></div>${c.length?c.map(p=>`<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}</span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
+    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small></div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
   const due=vis().filter(p=>slot(p)==0);
   $('#sum').textContent=(rf!='all'?(rf=='none'?'צמחים ללא חדר: ':rf+': '):'')+(due.length?due.length+' צמחים להשקות '+wName()+': '+due.map(p=>p.name).join(', ')+'.':'אין השקיות השבוע.')+(season?' מצב חורף: השקיה ודישון מופחתים.':' מצב אביב–קיץ: עונת צמיחה.');
 }
