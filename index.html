@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הצמחים שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and practical
+   IDEA a nursery greenhouse board: plant tags pinned under a weekly watering rota
+   PICTURE the 7-day watering board with each plant's photo on the day it needs water
+   COLOUR white ground, deep leaf green band, water blue accent, terracotta for overdue
+   TYPE Frank Ruhl Libre for names + Assistant for text
+   LAYOUT green band with title and week board; filters; card grid; detail sheet. Phone: stacked, board scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1711);--ink:light-dark(#13231a,#e4eee6);--mute:light-dark(#4d6156,#9fb3a6);--leaf:light-dark(#1d5433,#163b24);--leaf2:light-dark(#2f7a4b,#3f9a63);--sage:light-dark(#eef5f0,#16231b);--line:light-dark(#d5e3d9,#27392d);--water:light-dark(#0a6fc9,#62b2ff);--due:light-dark(#b8461b,#ff8a5c);--card:light-dark(#ffffff,#121e16);--sun:light-dark(#c98400,#f2c14e);--hum:light-dark(#178c8c,#4fc9c4);--grow:light-dark(#6a8f1f,#a6d14f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.top{background:var(--leaf);color:#f2f8f3}
+.head{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.head h1{font-size:clamp(34px,5vw,50px)}
+.head p{margin:6px 0 0;font-size:17px;color:#cfe3d5;max-width:60ch}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#e6f1e9;padding:10px 18px;border-radius:999px;min-height:44px}
+.seg button[aria-pressed=true]{background:#f2f8f3;color:#1d5433;font-weight:700}
+.rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rc{border:1px solid rgba(255,255,255,.35);background:transparent;color:#e6f1e9;border-radius:999px;padding:8px 14px;min-height:44px}
+.rc[aria-pressed=true]{background:#f2f8f3;border-color:#f2f8f3;color:#1d5433;font-weight:700}
+.rc small{opacity:.75;margin-inline-start:4px}
+.rc.mg{border-style:dashed}
+.rmg{display:none;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(0,0,0,.18);border-radius:14px;padding:12px;margin-bottom:16px}
+.rmg.on{display:flex}
+.rmg-t{font-weight:700}
+.rlist{display:flex;flex-wrap:wrap;gap:6px}
+.rpill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px 4px 2px 12px}
+.rpill button{border:0;background:none;color:#f2f8f3;width:36px;height:36px;border-radius:50%;font-size:18px}
+.rpill button:hover{background:rgba(255,255,255,.15)}
+.radd{display:flex;gap:6px}
+.radd input{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 12px;width:150px}
+.radd button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#f2f8f3;color:#1d5433;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.roomsel{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);flex:1}
+.rrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.wdl{display:flex;align-items:center;gap:10px;color:#e6f1e9}
+.wdl select{font:inherit;font-size:16px;font-weight:700;min-height:44px;border:0;border-radius:999px;padding:0 14px;background:#f2f8f3;color:#1d5433}
+.ring .nw{font-size:13px}
+.week{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;min-height:170px;display:flex;flex-direction:column;gap:8px}
+.day.today{background:#f2f8f3;color:#13231a}
+.day b{font-size:15px}
+.day small{font-size:13px;opacity:.8;white-space:nowrap}
+.pin{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border:0;color:inherit;border-radius:10px;padding:5px;text-align:start;min-height:44px}
+.day.today .pin{background:#dcebe1}
+.pin img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}
+.pin span{font-size:13px;line-height:1.2}
+.pin.late{box-shadow:inset 0 0 0 2px var(--due)}
+.empty{font-size:13px;opacity:.6}
+.note{font-size:13px;color:#cfe3d5;margin:12px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.bar span{color:var(--mute);margin-inline-end:4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--leaf2);border-color:var(--leaf2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:var(--sage)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.ring{position:absolute;inset-inline-start:10px;bottom:10px;width:64px;height:64px;background:var(--card);border-radius:50%;display:grid;place-items:center}
+.ring svg{position:absolute;inset:4px;width:56px;height:56px;transform:rotate(-90deg)}
+.ring b{font-size:17px;line-height:1;text-align:center}
+.ring b small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h3{font-size:23px}
+.lat{font-size:13px;color:var(--mute);font-style:italic;direction:ltr;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.ind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:10px 0;border-block:1px solid var(--line)}
+.iv{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.iv i{display:flex;gap:3px;flex:none}
+.iv b{width:12px;height:8px;border-radius:2px;background:var(--sage)}
+.iv b.on{background:var(--c)}
+.legend{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.legend summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.legend table{border-collapse:collapse;width:100%;margin-bottom:12px}
+.legend td,.legend th{text-align:start;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tag{font-size:13px;background:var(--sage);border-radius:6px;padding:2px 8px}
+.tag.warn{background:color-mix(in srgb,var(--due) 16%,transparent);color:var(--due)}
+.st{font-size:15px;font-weight:600}
+.st.ok{color:var(--leaf2)}.st.soon{color:var(--water)}.st.late{color:var(--due)}
+.acts{display:flex;gap:8px;margin-top:auto}
+.btn{flex:1;border:0;border-radius:12px;padding:10px 12px;min-height:44px;font-weight:600}
+.btn.w{background:var(--water);color:#fff}
+.btn.o{background:var(--sage);color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(6,14,9,.55);display:none;justify-content:flex-start;z-index:10}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(720px,100%);height:100%;overflow-y:auto;box-shadow:0 0 40px rgba(0,0,0,.3)}
+.ptop{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;padding:20px;background:var(--sage);align-items:center}
+.ptop img{border-radius:14px;aspect-ratio:1;object-fit:cover;width:100%}
+.ptop h2{font-size:clamp(28px,4vw,38px)}
+.ptop p{margin:8px 0 0}
+.x{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.x button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 20px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.m label{font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
+.track{height:8px;background:var(--sage);border-radius:4px;margin-top:4px}
+.track i{display:block;height:100%;border-radius:4px;background:var(--leaf2)}
+.sec{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 16px}
+.sec h4{margin:0;font-size:16px;color:var(--leaf2)}
+.sec p{margin:0}
+.sec.hl{background:color-mix(in srgb,var(--water) 8%,transparent)}
+.sec.hl h4{color:var(--water)}
+.logw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.logw input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.foot{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.legend .stack thead{display:none}.legend .stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.legend .stack td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:12px}.legend .stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(max-width:600px){.week{grid-template-columns:repeat(4,150px)}.ptop{grid-template-columns:110px minmax(0,1fr);padding:16px}.sec{grid-template-columns:1fr}.head p{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.ring circle.v{transition:stroke-dasharray .6s ease}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>הצמחים שלי</h1>
+        <p id="sum">11 צמחים בבית</p>
+      </div>
+      <div class="ctl">
+      <label class="wdl" for="wd">יום השקיה קבוע<select id="wd"><option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select></label>
+      <div class="seg" role="group" aria-label="עונה">
+        <button id="s-win" aria-pressed="true">חורף</button>
+        <button id="s-sum" aria-pressed="false">אביב–קיץ</button>
+      </div>
+      </div>
+    </div>
+    <div class="rooms" id="rooms" role="group" aria-label="סינון לפי חדר"></div>
+    <div class="rmg" id="rmg">
+      <span class="rmg-t">החדרים שלי:</span>
+      <span id="rlist" class="rlist"></span>
+      <form id="radd" class="radd"><label for="rnew" class="sr">שם חדר חדש</label><input id="rnew" maxlength="24" placeholder="חדר חדש"><button type="submit">הוספה</button></form>
+    </div>
+    <div class="week" id="week" aria-label="לוח השקיה ל-4 השבועות הקרובים"></div>
+    <p class="note">תאריכי ההשקיה ההתחלתיים הם לדוגמה. לחצו "השקיתי היום" על כל צמח, או קבעו תאריך בכרטיס המלא. צמח שהושקה ביום אחר משובץ ליום ההשקיה הקרוב ביותר למועד שלו. העדכונים נשמרים בדפדפן הזה.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="bar" role="group" aria-label="סינון">
+      <span>הצג:</span>
+      <button class="chip" data-f="all" aria-pressed="true">הכל</button>
+      <button class="chip" data-f="due" aria-pressed="false">צריכים מים</button>
+      <button class="chip" data-f="low" aria-pressed="false">מסתדרים באור נמוך</button>
+      <button class="chip" data-f="easy" aria-pressed="false">קלים לגידול</button>
+      <button class="chip" data-f="pet" aria-pressed="false">לא רעילים לחיות</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <details class="legend"><summary>מקרא: מה אומר כל סולם 1–5</summary><div class="scroll"><table class="stack"><thead><tr><th>פרמטר</th><th>מה נמדד</th><th>1</th><th>5</th><th>האם 5 טוב?</th></tr></thead><tbody>
+<tr><td>מים</td><td>כמה מים הצמח צריך</td><td>מעט מאוד</td><td>הרבה מאוד</td><td>לא טוב ולא רע: כמות</td></tr>
+<tr><td>אור</td><td>כמה אור הצמח צריך</td><td>מסתדר בצל</td><td>צריך שמש ישירה</td><td>לא טוב ולא רע: כמות</td></tr>
+<tr><td>לחות</td><td>כמה לחות אוויר הצמח צריך</td><td>אוויר יבש מתאים</td><td>צריך אוויר לח מאוד</td><td>לא טוב ולא רע: כמות</td></tr>
+<tr><td>עמידות</td><td>כמה הצמח סולח על טעויות</td><td>רגיש מאוד</td><td>עמיד מאוד</td><td>כן, 5 הכי טוב</td></tr>
+<tr><td>קושי</td><td>כמה קשה לגדל אותו בבית</td><td>קל מאוד</td><td>מאתגר</td><td>לא, 1 הכי טוב</td></tr>
+<tr><td>צמיחה</td><td>קצב הצמיחה בעונת הגידול</td><td>איטי מאוד</td><td>מהיר מאוד</td><td>לא טוב ולא רע: קצב</td></tr>
+</tbody></table></div></details>
+    <p class="foot">הזיהוי נעשה מהתמונות. בקורדילינה, בקלנכואה, בפייפר ובאלוי הזיהוי משוער, אבל הנחיות הטיפול מתאימות גם לקרובים שלהם. מרווחי ההשקיה הם נקודת התחלה: תמיד לבדוק את האדמה עם האצבע.</p>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pname">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+{
+const P=[
+{id:'spath',img:'img/v2/spathiphyllum.jpg',name:'ספטיפילום',alias:'שושנת השלום',lat:'Spathiphyllum sp.',wk:[1,1],m:[4,3,4,3,2,3],low:1,easy:1,pet:0,
+desc:'צמח ממשפחת הלופיים מיערות הגשם של אמריקה הטרופית. ה"פרח" הלבן הוא בעצם עלה מותאם (מתחלת) שעוטף את השיבולת, ועליה הפרחים האמיתיים הזעירים.',
+water:'אוהב אדמה לחה באופן קבוע. הוא מודיע כשהוא צמא: העלים צונחים, ומתיישרים כמה שעות אחרי השקיה. עדיף להשקות רגע לפני הצניחה, כי צניחות חוזרות מייצרות קצוות חומים. לרוקן את התחתית 20 דקות אחרי ההשקיה.',
+light:'אור בינוני עד בהיר, מפוזר. מסתדר באור נמוך, אבל אז כמעט לא יפרח. שמש ישירה שורפת את העלים.',
+fert:'דשן נוזלי מאוזן בחצי ריכוז כל 6 שבועות, מרץ עד אוקטובר. בחורף בלי דישון. עודף דשן גורם לקצוות חומים.',
+temp:'18–27°C. מתחת ל-13°C העלים נפגעים. להרחיק מזרם אוויר של מזגן ומדלת פתוחה בלילות חורף.',
+hum:'בינונית–גבוהה. בבית עם מזגן חימום כדאי לקבץ אותו עם צמחים אחרים או להעמיד על מגש חלוקים עם מים.',
+hard:'עמידות בינונית, אבל סלחני: הוא מראה מיד מה חסר ומתאושש מהר.',
+grow:'בינוני. באביב ובקיץ מוציא עלה חדש כל כמה שבועות ומגיע ל-40–60 ס"מ (זנים גדולים עד מטר). בחורף כמעט עוצר.',
+prune:'לחתוך פרחים שהשחירו או הוריקו בבסיס הגבעול, וגם עלים צהובים, הכי נמוך שאפשר.',
+prop:'חלוקה באביב בזמן העברת עציץ: להוציא את הגוש ולהפריד אותו לחלקים, שבכל אחד כמה עלים ושורשים טובים.',
+prob:'קצוות חומים: כלור ופלואוריד במי ברז, אוויר יבש או עודף דשן. אפשר להשקות במים שעמדו לילה. לא פורח: מעט מדי אור. עלים מצהיבים: עודף מים.',
+tox:'רעיל. מכיל גבישי קלציום אוקסלט שגורמים לצריבה ולגירוי בפה אצל חתולים, כלבים וילדים. מגע ביד אינו מסוכן.',
+fun:'הוא מופיע במחקר נאס"א מ-1989 על צמחים שמנקים אוויר. בבית רגיל ההשפעה על איכות האוויר זניחה, אבל הצמח עדיין יפהפה.',
+mine:'הוא פורח יפה, ופרח אחד כבר משחים בקצה, אז אפשר לחתוך אותו בבסיס הגבעול. על כמה עלים תחתונים רואים נקודות צהבהבות קטנות. אם הן יורדות בניגוב, זו אבקה שנשרה מהפרחים. אם לא, לבדוק את גב העלים: נקודות כאלה יכולות להיות סימן לאקריות או לתריפס, שאוהבים אוויר יבש.'},
+{id:'cord',img:'img/v2/cordyline.jpg',name:'קורדילינה',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאגלאונמה',lat:'Cordyline fruticosa, זן ירוק-צהוב (משוער)',wk:[1,2],m:[3,4,4,3,3,3],low:0,easy:0,pet:0,
+desc:'מדרום-מזרח אסיה ומאיי האוקיינוס השקט, קרובה של הדרקנה. עלים ארוכים על פטוטרות, ירוקים כהים עם פסים ושוליים צהובים-קרם, על כמה גבעולים עם טבעות. בצילום החדש ברור שזו לא אגלאונמה. הטיפול זהה כמעט לגמרי לזה של דרקנה צבעונית.',
+water:'אוהבת אדמה לחה באופן אחיד, לא רטובה. להשקות כשה-2–3 ס"מ העליונים יבשים. בעציץ עם מאגר: בקיץ אפשר למלא כל שבוע, בחורף לחכות שהמאגר יתרוקן ועוד כמה ימים.',
+light:'אור בהיר מפוזר. הפסים הצהובים צריכים אור כדי להישמר, ובאור חלש העלים מוריקים. בלי שמש צהריים ישירה.',
+fert:'חצי ריכוז כל 4 שבועות באביב ובקיץ. בחורף בלי דישון.',
+temp:'16–27°C. מתחת ל-13°C העלים נפגעים.',
+hum:'בינונית–גבוהה. אוויר יבש הוא הסיבה הנפוצה לקצוות חומים.',
+hard:'בינונית. רגישה לאוויר יבש, לקור ולפלואוריד במים.',
+grow:'בינוני. מוציאה עלים חדשים מקודקוד כל גבעול, והעלים התחתונים מתייבשים ונושרים עם הזמן.',
+prune:'להסיר עלים תחתונים יבשים. קצוות חומים אפשר לגזום בזווית לפי צורת העלה. גבעול שהתארך מדי אפשר לחתוך, והוא יוציא ענפים מתחת לחתך.',
+prop:'ייחור ראש במים או באדמה, או קטעי גבעול של 5–10 ס"מ שוכבים על אדמה לחה.',
+prob:'קצוות ועלים חומים ומתולתלים: אוויר יבש, פלואוריד או כלור במי הברז, או השקיה לא סדירה. אפשר להשקות במים שעמדו לילה. אקריות על גב העלים באוויר יבש.',
+tox:'רעילה לחתולים ולכלבים (ספונינים).',
+fun:'בהוואי עלי הקורדילינה (Ti) שימשו לחצאיות הולה, לעטיפת מזון ולגגות, והיא נחשבת צמח מגן.',
+mine:'יש לא מעט עלים תחתונים עם קצוות חומים ומתולתלים. כדאי להסיר את העלים היבשים לגמרי ולגזום קצוות, להעלות לחות (מגש חלוקים או קבוצת צמחים), ולוודא שהמאגר לא מלא כל הזמן בחורף.'},
+{id:'trad',img:'img/v2/tradescantia.jpg',name:'טרדסקנטיה סגולה',alias:'יהודי נודד',lat:'Tradescantia zebrina',wk:[1,1],m:[3,4,3,4,2,5],low:0,easy:1,pet:0,
+desc:'צמח נשפך ממקסיקו ומרכז אמריקה, עם עלים סגולים ופסים כסופים. צומח מהר ונראה מצוין כשהוא נשפך ממדף.',
+water:'להשקות כשה-2–3 ס"מ העליונים יבשים. לא אוהב לעמוד במים, ובחורף צריך פחות.',
+light:'אור בהיר מפוזר. באור חלש הסגול והכסף דוהים והגבעולים מתארכים ומתדללים. קצת שמש בוקר משפרת את הצבע.',
+fert:'דשן מאוזן בחצי ריכוז כל 3–4 שבועות באביב ובקיץ. עודף חנקן מחליש את הצבע.',
+temp:'15–27°C. לא מתחת ל-10°C.',
+hum:'בינונית. מסתדר בלחות ביתית רגילה. עלים פריכים בקצוות מעידים על אוויר יבש מדי.',
+hard:'עמיד מאוד וקשה להרוג אותו. רגיש בעיקר לעודף מים ולחוסר אור.',
+grow:'מהיר מאוד. באביב ובקיץ הגבעולים מתארכים בכמה סנטימטרים בשבוע, ולכן צריך לצבוט אותו לעתים קרובות.',
+prune:'לצבוט את קצות הגבעולים באופן קבוע כדי שיתעבה. גבעולים ארוכים וקירחים בבסיס: לגזום ולשתול את הקצוות בחזרה. הצמח מזדקן תוך 2–3 שנים, ועדיף לחדש אותו מייחורים.',
+prop:'מהקלים שיש: ייחור באורך 10 ס"מ, להסיר את העלים התחתונים ולהעמיד בכוס מים. שורשים תוך שבוע בערך. לשתול כמה ייחורים בחזרה בעציץ האם כדי שיהיה מלא יותר.',
+prob:'עלים ירקרקים או דהויים: חוסר אור. גבעולים רכים בבסיס: רקבון מעודף מים. אקריות באוויר יבש.',
+tox:'המוהל עלול לגרות את העור. גורם לגירוי קל אצל חתולים וכלבים שלועסים אותו.',
+fun:'השם האנגלי Inch plant נובע מהקצב שלו: באביב הוא מתארך בערך אינץ\' בשבוע.',
+mine:'בחלק העליון רואים גבעולים קירחים עם קצוות חתוכים, וכמה עלים יבשים. זה הזמן לגזום את הגבעולים הארוכים, להעמיד את הקצוות בכוס מים ולשתול אותם בחזרה בעציץ כדי שיהיה מלא. הפסים הכסופים הבולטים מעידים שהוא מקבל מספיק אור.'},
+{id:'fern',img:'img/v2/fern.jpg',name:'שרך בוסטון',alias:'Boston fern',lat:'Nephrolepis exaltata',wk:[1,1],m:[4,3,4,2,4,3],low:1,easy:0,pet:1,
+desc:'שרך מהאזורים הטרופיים של אמריקה, מהשרכים הפופולריים ביותר לגידול בבית. בשרך שלך העלים מחולקים ומשוננים יותר מהרגיל, כנראה אחד מזני התחרה של שרך בוסטון.',
+water:'לשמור על אדמה לחה באופן אחיד, לא בוצית. להשקות כשהס"מ העליון מתחיל להתייבש. לא לתת לו להתייבש לגמרי: עלים שהתייבשו לא חוזרים. בימי קיץ חמים כדאי לבדוק גם באמצע השבוע, ואם הס"מ העליון יבש, להוסיף מעט מים.',
+light:'אור בהיר מפוזר. באור חלש הוא מדלדל ומשיר עלים. שמש ישירה צורבת ומצהיבה את העלים.',
+fert:'דשן נוזלי מאוזן בחצי ריכוז פעם בחודש באביב ובקיץ. בחורף בלי דישון.',
+temp:'16–24°C. לא מתחת ל-10°C. להרחיק מתנור, מפתחי מיזוג ומזרם אוויר.',
+hum:'גבוהה, 50% ומעלה. ריסוס עוזר רק לזמן קצר. עדיף מגש חלוקים עם מים או קבוצה של צמחים יחד. בחורף עם חימום זה הגורם החשוב ביותר אצלו.',
+hard:'נמוכה-בינונית. רגיש ליובש ולאוויר יבש. כשמשהו לא בסדר הוא מגיב בעלעלים שמשחימים ונושרים.',
+grow:'בינוני. באביב ובקיץ מוציא עלים חדשים מהמרכז, וגם שלוחות דקות (סטולונים) שיוצרות צמחים חדשים. בחורף כמעט עוצר.',
+prune:'להסיר עלים יבשים מהבסיס. עלעלים חומים שנושרים על האדמה כדאי לנקות. בזני תחרה, עלה שחוזר להיות "פשוט" (לא מחולק) כדאי לחתוך בבסיס, כדי שלא ישתלט.',
+prop:'חלוקה באביב בזמן העברת עציץ, או צמחונים שנוצרים בקצות השלוחות: להצמיד את הצמחון לאדמה לחה בעציץ סמוך, ולנתק אחרי שהשתרש.',
+prob:'קצוות חומים ונשירת עלעלים: אוויר יבש או חוסר מים. הצהבה כללית: עודף מים או מעט אור. כנימות מגן וכנימה קמחית.',
+tox:'לא רעיל לבני אדם, לחתולים ולכלבים.',
+fun:'שרך בוסטון הוא מוטציה שהתגלתה ב-1894 במשלוח שרכים לבוסטון, ומשם השם. בתקופה הוויקטוריאנית הוא היה צמח הבית הפופולרי ביותר.',
+mine:'נראה בריא, עם עלים חדשים בהירים במרכז, סימן שהוא צומח. העציץ עם תחתית מצוין. בחורף עם חימום כדאי להעמיד אותו ליד צמחים אחרים או על מגש חלוקים.'},
+{id:'piper',img:'img/v2/piper.jpg',name:'פייפר אדום',alias:'Red Betel, זיהוי משוער',lat:'Piper crocatum (משוער)',wk:[1,1],m:[4,3,4,3,3,4],low:0,easy:0,pet:2,
+desc:'מטפס טרופי מדרום-מזרח אסיה, קרוב של צמח הפלפל השחור. עלים בצורת לב, ירוקים כהים עם רשת כסופה-ורודה מלמעלה ובורדו מלמטה. הזיהוי משוער: הוא דומה גם ל-Cissus discolor, והטיפול בשניהם כמעט זהה.',
+water:'לשמור על אדמה לחה קלות. להשקות כשה-2 ס"מ העליונים יבשים. לא לתת לו להתייבש לגמרי, ולא להשאיר מים עומדים בתחתית.',
+light:'אור בהיר מפוזר. באור חלש הדוגמה הכסופה דוהה. שמש ישירה שורפת את העלים.',
+fert:'חצי ריכוז כל 3–4 שבועות באביב ובקיץ. בחורף בלי דישון.',
+temp:'18–30°C. רגיש לקור: מתחת ל-15°C עלים עלולים לנשור.',
+hum:'גבוהה. זה אחד הצמחים שהכי ירוויחו ממגש חלוקים או מקבוצת צמחים, במיוחד כשהחימום פועל.',
+hard:'בינונית. סלחני לגבי אור, רגיש לאוויר יבש ולקור.',
+grow:'מהיר בעונה החמה. הגבעולים מתארכים ונשפכים, או מטפסים אם יש להם תמיכה.',
+prune:'לגזום קצוות מתארכים כדי לעודד הסתעפות. אפשר להוסיף מוט או קשת כדי שיטפס.',
+prop:'ייחור עם 2–3 פרקים בכוס מים או בטחב לח. שורשים תוך 2–4 שבועות.',
+prob:'קצוות חומים ופריכים: אוויר יבש. נשירת עלים: קור או הזזה. עלים מצהיבים: עודף מים. אקריות באוויר יבש.',
+tox:'לא ידוע כרעיל, וגם Cissus discolor נחשב לא רעיל. מכיוון שהזיהוי משוער, עדיף להרחיק מחיות מחמד.',
+fun:'באינדונזיה משתמשים בעלים שלו ברפואה עממית, ושם הוא נקרא sirih merah, כלומר "בטל אדום".',
+mine:'נראה בריא ומשתלשל יפה מהמדף. העלים שנראים חומים-אדמדמים בלי דוגמה הם בעצם הגב הבורדו של העלה. אם עלים מתחילים להתייבש בקצוות, זה סימן לאוויר יבש.'},
+{id:'brachy',img:'img/v2/brachychiton.jpg',name:'עץ האהבה',alias:'עץ בקבוק בונסאי, כנראה ברכיכיטון אדרי',lat:'Brachychiton acerifolius (משוער)',wk:[1,2],m:[2,5,2,4,3,3],low:0,easy:0,pet:2,
+desc:'נמכר בשם "עץ האהבה", אבל זה שם מסחרי. בפועל זה עץ בקבוק (ברכיכיטון) מאוסטרליה, מגודל כבונסאי קטן. העלים המאונים דמויי עלי אדר מתאימים לברכיכיטון אדרי. הגזע המעובה והמפותל אוגר מים, והעלים הצעירים מאונים בצורת כף יד. בטבע הוא עץ גדול, ובעציץ קטן עם גיזום הוא נשאר מיניאטורי.',
+water:'לתת לאדמה להתייבש בין השקיות, כי הגזע אוגר מים. עציץ בונסאי קטן מתייבש מהר יותר מעציץ רגיל, ולכן בקיץ פעם בשבוע ובחורף כל שבועיים. להשקות עד שמים יוצאים מהניקוז. שכבת החצץ והאבנים מסתירה את האדמה, אז לבדוק לחות עם שיפוד עץ שתוחבים עמוק ובודקים אם יצא לח.',
+light:'הרבה אור, עדיף כמה שעות שמש ישירה. בתוך הבית ליד החלון הכי מואר. רחוק מחלון הוא יתארך ויחלש.',
+fert:'דשן מאוזן בחצי ריכוז פעם בחודש באביב ובקיץ.',
+temp:'10–32°C. סובל חום היטב. בקור עלול להשיר עלים, ויחזור באביב.',
+hum:'נמוכה עד בינונית.',
+hard:'עמיד ליובש ולחום, רגיש לעודף מים ולמחסור באור.',
+grow:'בינוני. בעונה החמה מוציא עלים חדשים מהקודקוד, והגזע מתעבה לאט עם השנים.',
+prune:'כדי לשמור על צורת בונסאי: לקצר ענפים חדשים אחרי שיצאו להם 4–6 עלים, ולהשאיר 1–2 עלים. גיזום קודקוד מעודד הסתעפות. הזמן הכי טוב הוא אביב ותחילת קיץ. כל 2–3 שנים, באביב, להעביר לאדמה חדשה ולקצר מעט את השורשים כדי שיישאר קטן.',
+prop:'בעיקר מזרעים. ייחורים משתרשים בקושי.',
+prob:'הצהבה ונשירת עלים: עודף מים או קור. גבעולים ארוכים ודלילים: חוסר אור. גזע רך: רקבון.',
+tox:'אין מידע מבוסס על רעילות העלים. בתרמילים של ברכיכיטון יש שערות מגרות. עדיף להרחיק מחיות מחמד.',
+fun:'באוסטרליה ברכיכיטון אדרי נקרא Illawarra Flame Tree: כשהוא בוגר הוא משיר עלים ומתכסה כולו בפרחים אדומים בצורת פעמון. כבונסאי בתוך הבית הוא כמעט אף פעם לא פורח.',
+mine:'נראה בריא עם עלים ירוקים מלאים. הוא עומד על שולחן האוכל, כנראה רחוק מהחלון: זה הצמח שהכי ירוויח מהזזה למקום מואר יותר. העלים הגדולים יחסית לגודל העץ הם סימן שהוא מחפש אור. במקום מואר יותר העלים יהיו קטנים וצפופים, כמו שמצפים מבונסאי.'},
+{id:'drac',img:'img/v2/dracaena.jpg',name:'דרקנה טריקולור',alias:'דרקנה מרגינטה',lat:"Dracaena marginata 'Tricolor'",wk:[1,2],m:[2,3,2,5,1,2],low:1,easy:1,pet:0,
+desc:"ממדגסקר. עלים צרים וחדים עם פסים בירוק, קרם וורוד-אדום, הסימן של הזן 'Tricolor'. צומחת על גבעול דמוי גזע. בצילום החדש רואים שהיא שתולה בעציץ פנימי שחור בתוך האגרטל הדקורטיבי.",
+water:'להשקות כשמחצית האדמה העליונה יבשה. אחרי השקיה להרים את העציץ הפנימי ולבדוק שלא נשארו מים בתחתית האגרטל, כי מים עומדים מרקיבים את השורשים.',
+light:'אור בהיר מפוזר. הזן הצבעוני צריך יותר אור מהירוק כדי לשמור על הפסים הוורודים. שמש צהריים ישירה צורבת.',
+fert:'חצי ריכוז פעם בחודש באביב ובקיץ. בחורף בלי דישון.',
+temp:'16–27°C. לא מתחת ל-12°C.',
+hum:'בינונית. מסתדרת בלחות ביתית רגילה.',
+hard:'עמידה מאוד, מהצמחים הסלחניים ביותר. רגישה לפלואוריד ולעודף מים.',
+grow:'איטי. בערך 10–15 ס"מ בשנה בתוך הבית.',
+prune:'חיתוך הגבעול בכל גובה מעודד 2–3 ראשים חדשים מתחת לחתך. עלים תחתונים מצהיבים ונושרים עם הזמן, וזה טבעי.',
+prop:'ייחור ראש במים או באדמה: שורשים תוך 3–6 שבועות. גם קטעי גבעול של 10 ס"מ, שוכבים על אדמה לחה, מוציאים נצרים.',
+prob:'קצוות חומים: פלואוריד במי הברז או יובש. כתמים צהובים-חומים: קור. גבעול רך: רקבון.',
+tox:'רעילה לכלבים ולחתולים (ספונינים): הקאות וריור.',
+fun:'השם Dracaena פירושו "דרקונית" ביוונית, בזכות השרף האדום של קרובה, עץ דם הדרקון.',
+mine:'נראית בריאה עם צבע טוב. כמה עלים תחתונים ארוכים צונחים, וזה טבעי. בגלל העציץ הפנימי, הדבר החשוב הוא לוודא שלא מצטברים מים בתחתית האגרטל.'},
+{id:'pothos',img:'img/v2/pothos.jpg',name:'פוטוס',alias:'אפיפרמנום זהוב',lat:'Epipremnum aureum',wk:[1,2],m:[3,2,2,5,1,4],low:1,easy:1,pet:0,
+desc:'מטפס ממשפחת הלופיים מאיי האוקיינוס השקט. עלים בצורת לב, ירוקים עם כתמים ופסים צהובים. מצמחי הבית הקלים והסלחניים ביותר.',
+water:'להשקות כשה-3–5 ס"מ העליונים יבשים. עלים צונחים קלות מסמנים צמא. בחורף פחות.',
+light:'מסתדר באור נמוך, אבל הכתמים הצהובים נשמרים יותר באור בינוני-בהיר מפוזר. בלי שמש צהריים.',
+fert:'חצי ריכוז כל 4–6 שבועות באביב ובקיץ.',
+temp:'16–30°C. לא מתחת ל-12°C.',
+hum:'בינונית. מסתדר בלחות ביתית.',
+hard:'עמיד מאוד. רגיש בעיקר לעודף מים.',
+grow:'מהיר. בתנאים טובים הגבעולים מתארכים בעשרות ס"מ בעונה.',
+prune:'לגזום גבעולים ארוכים וקירחים מעל פרק כדי לעודד הסתעפות, ולהחזיר את הייחורים לעציץ כדי שיהיה מלא יותר.',
+prop:'ייחור עם פרק אחד לפחות (הבליטה עם השורש האווירי) בכוס מים. שורשים תוך 1–3 שבועות.',
+prob:'עלים צהובים: עודף מים. כתמים חומים עם הילה צהובה: רקבון או חיידק מעודף רטיבות. עלים קטנים וירוקים לגמרי: חוסר אור.',
+tox:'רעיל: קלציום אוקסלט. גורם לצריבה בפה לחתולים, כלבים וילדים.',
+fun:'בטבע, כשהוא מטפס על גזעי עצים, העלים שלו מגיעים ליותר מחצי מטר ומקבלים חריצים כמו מונסטרה.',
+mine:'נראה מלא ובריא. בעלה אחד יש כתם חום ויבש גדול, ואפשר לחתוך את העלה. אם מופיעים כתמים נוספים עם הילה צהובה, לתת לאדמה להתייבש יותר בין השקיות. הוא ליד מכשיר חשמלי: לוודא שאוויר חם מהמכשיר לא נושב עליו.'},
+{id:'sans',img:'img/v2/sansevieria.jpg',name:'סנסיווירה',alias:'לשון חמות',lat:"Dracaena trifasciata 'Laurentii'",wk:[2,4],m:[1,2,1,5,1,1],low:1,easy:1,pet:0,
+desc:"ממערב אפריקה. עלים זקופים ועבים עם פסי זיגזג ושוליים צהובים, הסימן של הזן 'Laurentii'. כמעט בלתי אפשרי להרוג אותה. היום היא מסווגת בסוג דרקנה.",
+water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות, ואם האדמה עדיין לחה, לדלג על פעם. עודף מים הוא סיבת המוות מספר אחת שלה.',
+light:'כל אור, מצל ועד שמש חלקית. ליד חלון היא תצמח מהר יותר ותוציא עלים חדשים.',
+fert:'דשן לקקטוסים או דשן מאוזן בחצי ריכוז, 2–3 פעמים בקיץ.',
+temp:'15–30°C. לא מתחת ל-10°C.',
+hum:'נמוכה. אוויר יבש לא מפריע לה.',
+hard:'עמידה מאוד. רגישה רק להשקיית יתר ולקור.',
+grow:'איטי מאוד בצל ואיטי ליד חלון: 2–4 עלים חדשים בשנה, בעיקר בקיץ. חוטרים חדשים יוצאים מהאדמה ליד הצמח.',
+prune:'עלה פגום: לחתוך בבסיס. אין צורך בגיזום. כשהעציץ מתמלא בחוטרים, להעביר לעציץ גדול יותר או לחלק.',
+prop:'חלוקת קנה השורש שומרת על השוליים הצהובים. ייחורי עלה (קטעים של 5–8 ס"מ) משתרשים, אבל הצמח החדש יהיה בלי השוליים הצהובים.',
+prob:'עלים רכים, נופלים או צהובים בבסיס: רקבון מעודף מים. עלים מקומטים: צמא ממושך.',
+tox:'רעילה במידה קלה לחתולים ולכלבים (ספונינים).',
+fun:'היא עושה פוטוסינתזה מסוג CAM: פותחת פיוניות בלילה ולא ביום, כדי לחסוך במים.',
+mine:'נראית בריאה וצפופה. בעלה אחד יש כתם בהיר ויבש: זו צלקת מפגיעה ישנה, היא לא תחלים אבל גם לא מזיקה. נראה שהיא בעציץ עם מאגר מים: אצלה לא כדאי למלא את המאגר, אלא להשקות מלמעלה בכמות קטנה, כדי שהשורשים לא יעמדו במים.'},
+{id:'kal',img:'img/v2/kalanchoe.jpg',name:'קלנכואה מגוונת',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאכבריה',lat:"Kalanchoe fedtschenkoi 'Variegata' (משוער)",wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
+desc:'סוקולנט ממדגסקר ממשפחת הטבוריים. עלים בשרניים עם שוליים משוננים בגוונים של ירוק, קרם וורוד. הוורוד מתחזק באור חזק. בצילום הראשון היא נראתה כמו רוזטה, אבל בצילום החדש רואים שזו קלנכואה.',
+water:'להשקות רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את העלים.',
+light:'הרבה אור, כולל כמה שעות שמש. באור חלש הגבעולים מתארכים והצבע הוורוד נעלם.',
+fert:'דשן לקקטוסים בחצי ריכוז, 2–3 פעמים באביב ובקיץ.',
+temp:'12–29°C. לא אוהבת קור יחד עם לחות.',
+hum:'נמוכה. אוויר יבש מתאים לה.',
+hard:'עמידה ליובש, רגישה מאוד לעודף מים ולאדמה רטובה לאורך זמן.',
+grow:'בינוני. הגבעולים מתארכים, נוטים לשכב ולהשתלשל, ומוציאים עלים חדשים לאורך כל העונה החמה.',
+prune:'לקצר גבעולים מתארכים כדי שהצמח יתעבה, ולהסיר עלים עם כתמים שחורים.',
+prop:'מהקלים: עלה בודד או ייחור גבעול, לתת להם להתייבש יומיים ולהניח על אדמה יבשה. לפעמים היא מוציאה צמחונים קטנים משולי העלים.',
+prob:'כתמים שחורים ועלים רכים: עודף מים או פטרייה. עלים מקומטים: צמא. גבעולים ארוכים ודלילים: חוסר אור.',
+tox:'רעילה לחתולים ולכלבים: קלנכואות מכילות חומרים שמשפיעים על הלב. לשמור הרחק מחיות מחמד.',
+fun:'קלנכואות רבות מייצרות צמחונים זעירים לאורך שולי העלה, כל אחד שיבוט של צמח האם. לקרובה שלה קוראים בגלל זה "אם אלפים".',
+mine:'בצילום החדש רואים כמה עלים עם כתמים שחורים ועלים ישנים פגועים. זה סימן אפשרי לעודף מים בעציץ בלי ניקוז. כדאי להסיר את העלים הפגועים, לתת לאדמה להתייבש לגמרי, ולשקול להעביר אותה לעציץ עם חור ניקוז ואדמת קקטוסים.'},
+{id:'aloe',img:'img/v2/aloe.jpg',name:'אלוי תחרה',alias:'זיהוי משוער',lat:'Aristaloe aristata (משוער)',wk:[2,4],m:[1,4,1,5,1,2],low:0,easy:1,pet:0,
+desc:'סוקולנט קטן מדרום אפריקה, קרוב של האלוי. רוזטה צפופה של עלים ירוקים כהים עם נקודות לבנות בולטות ושיניים רכות לאורך השוליים. מהסוקולנטים שהכי מתאימים לגידול בבית.',
+water:'להשקות כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. לא להשאיר מים בתוך הרוזטה.',
+light:'אור בהיר, עדיף עם קצת שמש בוקר. מסתדר באור בינוני טוב יותר מרוב הסוקולנטים.',
+fert:'דשן לקקטוסים בחצי ריכוז, 2–3 פעמים באביב ובקיץ.',
+temp:'5–30°C. עמיד לקור יחסית, אבל לא לקור יחד עם רטיבות.',
+hum:'נמוכה.',
+hard:'עמיד מאוד. רגיש רק לעודף מים.',
+grow:'איטי. מתעבה ומוציא חוטרים קטנים סביב הבסיס.',
+prune:'להסיר עלים יבשים מהבסיס. אין צורך בגיזום.',
+prop:'להפריד חוטרים עם קצת שורשים בזמן העברת עציץ, לתת להם להתייבש יום, ולשתול באדמת קקטוסים.',
+prob:'עלים רכים ושקופים בבסיס: עודף מים. קצוות יבשים: צמא ממושך או מעבר פתאומי לשמש חזקה.',
+tox:'כמו צמחי אלוי אחרים, עלול לגרום להקאות ולשלשול אצל חיות שלועסות אותו. עדיף להרחיק.',
+fun:'בניגוד לרוב האלויים, הוא פורח בקלות בבית: בסוף האביב יוצא גבעול גבוה עם פרחים כתומים-אדומים בצורת צינור.',
+mine:'נראה בריא וקומפקטי. העציץ הקרמי הקטן כנראה בלי ניקוז, ויש טחב על פני האדמה, אז להשקות במשורה ולבדוק שהאדמה יבשה לפני כל השקיה.'}
+];
+const DAY=864e5,KEY='plants-watered-v1';
+const today=new Date();today.setHours(0,0,0,0);
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10};
+let log={};
+try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const mo=today.getMonth();
+let season=(mo>=10||mo<=2)?1:0;
+let filter='all';
+const RK='plants-rooms-v1',AK='plants-room-of-v1';
+let rooms=['סלון','מטבח','פינת אוכל','חדר שינה','חדר עבודה','מקלחת','מרפסת','כניסה'],roomOf={},rf='all',rmOpen=false;
+try{const a=JSON.parse(localStorage.getItem(RK)||'null');if(Array.isArray(a))rooms=a;roomOf=JSON.parse(localStorage.getItem(AK)||'{}')||{}}catch(e){}
+const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rOf=p=>rooms.includes(roomOf[p.id])?roomOf[p.id]:'';
+const inRoom=p=>rf=='all'||(rf=='none'?!rOf(p):rOf(p)==rf);
+const vis=()=>P.filter(inRoom);
+const roomSel=p=>`<select class="roomsel" data-room="${p.id}" aria-label="החדר של ${p.name}"><option value="">ללא חדר</option>${rooms.map(r=>`<option value="${esc(r)}"${rOf(p)==r?' selected':''}>${esc(r)}</option>`).join('')}</select>`;
+function roomBar(){
+  const cnt=r=>P.filter(p=>rOf(p)==r).length,none=P.filter(p=>!rOf(p)).length;
+  const chip=(v,l,n)=>`<button class="rc" data-rf="${esc(v)}" aria-pressed="${rf==v}">${l}<small>${n}</small></button>`;
+  $('#rooms').innerHTML=chip('all','כל החדרים',P.length)+rooms.filter(r=>cnt(r)).map(r=>chip(r,esc(r),cnt(r))).join('')+(none?chip('none','ללא חדר',none):'')+`<button class="rc mg" id="rmgt" aria-expanded="${rmOpen}">ניהול חדרים</button>`;
+  $('#rlist').innerHTML=rooms.map((r,i)=>`<span class="rpill">${esc(r)}<button data-rdel="${i}" aria-label="מחיקת ${esc(r)}">×</button></span>`).join('');
+  $('#rmg').classList.toggle('on',rmOpen);
+}
+let wd=5;try{const v=localStorage.getItem('plants-wday');if(v!==null)wd=+v}catch(e){}
+const daysSince=p=>Math.round((today-new Date(log[p.id]+'T00:00'))/DAY);
+const wk=p=>p.wk[season?1:0];
+const wkTxt=w=>w==1?'כל שבוע':w==2?'כל שבועיים':'כל '+w+' שבועות';
+const W0=()=>+today+((wd-today.getDay()+7)%7)*DAY;
+const dueAt=p=>new Date(log[p.id]+'T00:00').getTime()+wk(p)*7*DAY;
+const slot=p=>Math.max(0,Math.round((dueAt(p)-W0())/(7*DAY)));
+const late=p=>dueAt(p)<=+today-4*DAY;
+const dn=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const wName=()=>wd==today.getDay()?'היום':'ביום '+dn[wd]+' הקרוב';
+const status=p=>{const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok',k==1?'השקיה בשבוע הבא':'השקיה בעוד '+k+' שבועות']};
+const lbl=['מים','אור','לחות','עמידות','קושי','צמיחה'];
+const col=['var(--water)','var(--sun)','var(--hum)','var(--leaf2)','var(--due)','var(--grow)'];
+const W=[['מעט מאוד','מעט','בינוני','הרבה','הרבה מאוד'],['צל','אור נמוך','בינוני','בהיר','שמש ישירה'],['נמוכה','נמוכה-בינונית','בינונית','גבוהה','גבוהה מאוד'],['רגיש מאוד','רגיש','בינוני','עמיד','עמיד מאוד'],['קל מאוד','קל','בינוני','דורש תשומת לב','מאתגר'],['איטי מאוד','איטי','בינוני','מהיר','מהיר מאוד']];
+const ind=p=>`<div class="ind">${p.m.map((v,i)=>`<div class="iv" title="${lbl[i]}: ${W[i][v-1]}"><span>${lbl[i]}</span><i style="--c:${col[i]}">${[1,2,3,4,5].map(n=>`<b class="${n<=v?'on':''}"></b>`).join('')}</i></div>`).join('')}</div>`;
+const $=s=>document.querySelector(s);
+
+function week(){
+  const cols=[[],[],[],[]];
+  vis().forEach(p=>{const k=slot(p);if(k<4)cols[k].push(p)});
+  $('#week').innerHTML=cols.map((c,i)=>{const d=new Date(W0()+i*7*DAY);
+    return `<div class="day${i?'':' today'}"><div><b>${i==0?(wd==today.getDay()?'היום':'השבוע'):i==1?'שבוע הבא':'בעוד '+i+' שבועות'}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small></div>${c.length?c.map(p=>`<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}</span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
+  const due=vis().filter(p=>slot(p)==0);
+  $('#sum').textContent=(rf!='all'?(rf=='none'?'צמחים ללא חדר: ':rf+': '):'')+(due.length?due.length+' צמחים להשקות '+wName()+': '+due.map(p=>p.name).join(', ')+'.':'אין השקיות השבוע.')+(season?' מצב חורף: השקיה ודישון מופחתים.':' מצב אביב–קיץ: עונת צמיחה.');
+}
+function cards(){
+  const list=vis().filter(p=>filter=='all'||(filter=='due'&&slot(p)==0)||(filter=='low'&&p.low)||(filter=='easy'&&p.easy)||(filter=='pet'&&p.pet===1)).sort((a,b)=>slot(a)-slot(b)||wk(a)-wk(b));
+  $('#grid').innerHTML=list.length?list.map(p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p);
+    return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${k?k+'<small>'+(k==1?'שבוע':'שבועות')+'</small>':'<span class="nw">השבוע</span>'}</b></div></div>
+    <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
+    <div class="st ${c}">${t}</div>
+    <div class="rrow">חדר ${roomSel(p)}</div>
+    ${ind(p)}
+    <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span>${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
+    <div class="acts"><button class="btn w" data-w="${p.id}">השקיתי היום</button><button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`}).join(''):'<p>אין צמחים שמתאימים לסינון הזה.</p>';
+}
+function open(id){
+  const p=P.find(x=>x.id==id),[c,t]=status(p);
+  const S=[['תיאור',p.desc],['השקיה',p.water],['תאורה',p.light],['דישון',p.fert],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
+  $('#panel').innerHTML=`<div class="x"><b>${p.name}</b><button id="close">סגירה</button></div>
+  <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>
+  <div class="logw"><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}"><button class="btn w" data-w="${p.id}" style="flex:none">השקיתי היום</button></div>
+  <div class="meters">${p.m.map((v,i)=>`<div class="m"><label>${lbl[i]}<span>${W[i][v-1]} · ${v}/5</span></label><div class="track"><i style="width:${v*20}%;background:${col[i]}"></i></div></div>`).join('')}</div>
+  <div class="sec hl"><h4>מה רואים בתמונה שלך</h4><p>${p.mine}</p></div>
+  ${S.map(([h,x])=>`<div class="sec"><h4>${h}</h4><p>${x}</p></div>`).join('')}`;
+  $('#sheet').classList.add('on');$('#sheet').dataset.id=id;
+  $('#dt').addEventListener('change',e=>{if(e.target.value){log[p.id]=e.target.value;save();render();open(p.id)}});
+  $('#close').focus();
+}
+function close(){$('#sheet').classList.remove('on')}
+function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();cards()}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');
+  if(w){log[w.dataset.w]=fmt(today);save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
+  if(o){open(o.dataset.o);return}
+  if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
+  const rc=e.target.closest('[data-rf]'),rd=e.target.closest('[data-rdel]');
+  if(rc){rf=rc.dataset.rf;render();return}
+  if(e.target.id=='rmgt'){rmOpen=!rmOpen;roomBar();return}
+  if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)delete roomOf[k]});saveR();render();return}
+  if(e.target.id=='close'||e.target.id=='sheet')close();
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-room]');if(!s)return;if(s.value)roomOf[s.dataset.room]=s.value;else delete roomOf[s.dataset.room];saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
+$('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+$('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}render()});
+const setS=s=>{season=s;$('#s-win').setAttribute('aria-pressed',s==1);$('#s-sum').setAttribute('aria-pressed',s==0);render()};
+$('#s-win').addEventListener('click',()=>setS(1));$('#s-sum').addEventListener('click',()=>setS(0));
+setS(season);
+}
+</script>
+<script>document.querySelectorAll('.stack td').forEach(c=>{c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent})</script>
+</body>
+</html>
