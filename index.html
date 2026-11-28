@@ -44,6 +44,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .rpill button{border:0;background:none;color:#f2f8f3;width:36px;height:36px;border-radius:50%;font-size:18px}
 .rpill button:hover{background:rgba(255,255,255,.15)}
 .radd{display:flex;gap:6px}
+.rpill.ed{padding:4px}
+.rpill input{font:inherit;font-size:16px;border:2px solid transparent;border-radius:999px;padding:0 12px;width:140px;min-height:36px}
+.rpill input[aria-invalid=true]{border-color:#ff8a5c}
+.rpill.ed button{width:auto;padding:0 12px;font-size:14px;font-weight:700}
+.rpill button svg{display:block;margin:auto}
 .radd input{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:10px;padding:0 12px;width:150px}
 .radd button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#f2f8f3;color:#1d5433;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -455,6 +460,7 @@ const mo=today.getMonth();
 let season=(mo>=10||mo<=2)?1:0;
 let filter='all',group=true;try{group=localStorage.getItem('plants-group')!=='0'}catch(e){}
 const RK='plants-rooms-v1',AK='plants-room-of-v1';
+let editIdx=-1;
 let rooms=['סלון','מטבח','פינת אוכל','חדר שינה','חדר עבודה','מקלחת','מרפסת','כניסה'],roomOf={},rf='all',rmOpen=false;
 try{const a=JSON.parse(localStorage.getItem(RK)||'null');if(Array.isArray(a))rooms=a;roomOf=JSON.parse(localStorage.getItem(AK)||'{}')||{}}catch(e){}
 const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf))}catch(e){}};
@@ -463,11 +469,23 @@ const rOf=p=>{const v=(p.id in roomOf)?roomOf[p.id]:(p.room||'');return rooms.in
 const inRoom=p=>rf=='all'||(rf=='none'?!rOf(p):rOf(p)==rf);
 const vis=()=>P.filter(inRoom);
 const roomSel=p=>`<select class="roomsel" data-room="${p.id}" aria-label="החדר של ${p.name}"><option value="">ללא חדר</option>${rooms.map(r=>`<option value="${esc(r)}"${rOf(p)==r?' selected':''}>${esc(r)}</option>`).join('')}</select>`;
+function renameRoom(i){
+  const inp=$('#redit'),v=inp?inp.value.trim():'',old=rooms[i];
+  if(!v||v==old){editIdx=-1;roomBar();return}
+  if(rooms.includes(v)){inp.setAttribute('aria-invalid','true');inp.title='כבר יש חדר בשם הזה';return}
+  P.forEach(p=>{if(rOf(p)==old)roomOf[p.id]=v});
+  rooms[i]=v;if(rf==old)rf=v;editIdx=-1;saveR();render();
+  if($('#sheet').classList.contains('on'))open($('#sheet').dataset.id);
+}
 function roomBar(){
   const cnt=r=>P.filter(p=>rOf(p)==r).length,none=P.filter(p=>!rOf(p)).length;
   const chip=(v,l,n)=>`<button class="rc" data-rf="${esc(v)}" aria-pressed="${rf==v}">${l}<small>${n}</small></button>`;
   $('#rooms').innerHTML=chip('all','כל החדרים',P.length)+rooms.filter(r=>cnt(r)).map(r=>chip(r,esc(r),cnt(r))).join('')+(none?chip('none','ללא חדר',none):'')+`<button class="rc mg" id="rmgt" aria-expanded="${rmOpen}">ניהול חדרים</button>`;
-  $('#rlist').innerHTML=rooms.map((r,i)=>`<span class="rpill">${esc(r)}<button data-rdel="${i}" aria-label="מחיקת ${esc(r)}">×</button></span>`).join('');
+  const pen='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  $('#rlist').innerHTML=rooms.map((r,i)=>i==editIdx
+    ?`<span class="rpill ed"><label class="sr" for="redit">שם חדש ל${esc(r)}</label><input id="redit" maxlength="24" value="${esc(r)}"><button data-rsave="${i}" aria-label="שמירה">שמירה</button></span>`
+    :`<span class="rpill">${esc(r)}<button data-redit="${i}" aria-label="שינוי שם ${esc(r)}">${pen}</button><button data-rdel="${i}" aria-label="מחיקת ${esc(r)}">×</button></span>`).join('');
+  const ri=$('#redit');if(ri){ri.focus();ri.select()}
   $('#rmg').classList.toggle('on',rmOpen);
 }
 let wd=5;try{const v=localStorage.getItem('plants-wday');if(v!==null)wd=+v}catch(e){}
@@ -534,12 +552,15 @@ document.addEventListener('click',e=>{
   if(rc){rf=rc.dataset.rf;render();return}
   if(e.target.id=='grp'){group=!group;e.target.setAttribute('aria-pressed',group);try{localStorage.setItem('plants-group',group?'1':'0')}catch(x){}cards();return}
   if(e.target.id=='rmgt'){rmOpen=!rmOpen;roomBar();return}
+  const re=e.target.closest('[data-redit]'),rs=e.target.closest('[data-rsave]');
+  if(re){editIdx=+re.dataset.redit;roomBar();return}
+  if(rs){renameRoom(+rs.dataset.rsave);return}
   if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)roomOf[k]=''});saveR();render();return}
   if(e.target.id=='close'||e.target.id=='sheet')close();
 });
 document.addEventListener('change',e=>{const s=e.target.closest('[data-room]');if(!s)return;roomOf[s.dataset.room]=s.value;saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
 $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Enter'){e.preventDefault();renameRoom(editIdx)}else if(e.key=='Escape'){editIdx=-1;roomBar()}return}if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}render()});
 const setS=s=>{season=s;$('#s-win').setAttribute('aria-pressed',s==1);$('#s-sum').setAttribute('aria-pressed',s==0);render()};
 $('#s-win').addEventListener('click',()=>setS(1));$('#s-sum').addEventListener('click',()=>setS(0));
