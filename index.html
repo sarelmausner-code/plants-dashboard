@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;color:#e6f1e9;padding:10px 18px;border-radius:999px;min-height:44px}
 .seg button[aria-pressed=true]{background:#f2f8f3;color:#1d5433;font-weight:700}
-.syncb{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#e6f1e9;border-radius:999px;padding:0 16px;min-height:44px}
+.syncb{display:flex;align-items:center;gap:8px;color:#cfe3d5;font-size:14px;padding:0 4px}
 .syncb i{width:10px;height:10px;border-radius:50%;background:#9fb3a6}
 .syncb[data-st=on] i{background:#5fe08f}.syncb[data-st=busy] i{background:#f2c14e}.syncb[data-st=err] i{background:#ff8a5c}
 .syncp{display:none;background:rgba(0,0,0,.18);border-radius:14px;padding:14px;margin-bottom:16px}
@@ -157,18 +157,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       </div>
       <div class="ctl">
       <label class="wdl" for="wd">יום השקיה קבוע<select id="wd"><option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select></label>
-      <button class="syncb" id="syncb" data-st="off" aria-expanded="false"><i></i><span>סנכרון כבוי</span></button>
+      <span class="syncb" id="syncb" data-st="busy" role="status"><i></i><span>מסנכרן…</span></span>
       <div class="seg" role="group" aria-label="עונה">
         <button id="s-win" aria-pressed="true">חורף</button>
         <button id="s-sum" aria-pressed="false">אביב–קיץ</button>
       </div>
       </div>
     </div>
-    <form class="syncp" id="syncp">
-      <p>קוד הסנכרון מחבר את כל המכשירים לאותם נתונים: השקיות, חדרים ויום ההשקיה. מזינים אותו פעם אחת בכל מכשיר.</p>
-      <div class="sr-row"><label for="scode">קוד סנכרון</label><input id="scode" autocomplete="off" spellcheck="false" dir="ltr"><button type="submit">חיבור</button><button type="button" id="soff">ניתוק</button></div>
-      <p id="smsg" class="smsg"></p>
-    </form>
     <div class="rooms" id="rooms" role="group" aria-label="סינון לפי חדר"></div>
     <div class="rmg" id="rmg">
       <span class="rmg-t">החדרים שלי:</span>
@@ -475,11 +470,9 @@ let log={};
 try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
 const DB='https://plants-dashboard-4bcae-default-rtdb.europe-west1.firebasedatabase.app/h/';
-let code='',syncSt='off',lastPush=0,pushT=0,es=null,ready=false;
-try{code=localStorage.getItem('plants-sync-code')||''}catch(e){}
-{const m=location.hash.match(/^#k=([a-z0-9]{16,40})$/);if(m){code=m[1];try{localStorage.setItem('plants-sync-code',code)}catch(e){};history.replaceState(null,'',location.pathname)}}
+let code='m3ttd4o77yz23y8hnpjd',syncSt='off',lastPush=0,pushT=0,es=null,ready=false;
 const docUrl=()=>DB+code+'.json';
-const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור לסנכרון',off:'סנכרון כבוי'}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
+const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור',off:''}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
 function push(){if(!code||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{lastPush=Date.now();setSt('busy');
   try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
 function applyDoc(d){if(!d||!d.updated||d.updated<=lastPush)return;
@@ -613,14 +606,8 @@ $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{
 const setS=s=>{season=s;$('#s-win').setAttribute('aria-pressed',s==1);$('#s-sum').setAttribute('aria-pressed',s==0);render()};
 $('#s-win').addEventListener('click',()=>setS(1));$('#s-sum').addEventListener('click',()=>setS(0));
 setS(season);
-$('#syncb').addEventListener('click',()=>{const p=$('#syncp');const on=!p.classList.contains('on');p.classList.toggle('on',on);$('#syncb').setAttribute('aria-expanded',on);$('#scode').value=code;
-  $('#smsg').textContent=code?'קישור שמחבר מכשיר נוסף בלחיצה: '+location.origin+location.pathname+'#k='+code:''});
-$('#syncp').addEventListener('submit',e=>{e.preventDefault();const v=$('#scode').value.trim().toLowerCase();
-  if(!/^[a-z0-9]{16,40}$/.test(v)){$('#smsg').textContent='הקוד צריך להיות 16 עד 40 אותיות באנגלית ומספרים.';return}
-  code=v;try{localStorage.setItem('plants-sync-code',code)}catch(x){}ready=false;pull().then(listen);$('#smsg').textContent='מחובר. קישור למכשיר נוסף: '+location.origin+location.pathname+'#k='+code});
-$('#soff').addEventListener('click',()=>{code='';ready=false;try{localStorage.removeItem('plants-sync-code')}catch(x){}if(es){es.close();es=null}setSt('off');$('#scode').value='';$('#smsg').textContent='הסנכרון כובה במכשיר הזה. הנתונים נשארים בו.'});
-if(code){pull().then(listen)}
-window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#k=([a-z0-9]{16,40})$/);if(!m)return;code=m[1];try{localStorage.setItem('plants-sync-code',code)}catch(x){}history.replaceState(null,'',location.pathname);ready=false;pull().then(listen)});
+pull().then(listen);
+
 }
 </script>
 <script>document.querySelectorAll('.stack td').forEach(c=>{c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent})</script>
