@@ -200,7 +200,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       <form id="radd" class="radd"><label for="rnew" class="sr">שם חדר חדש</label><input id="rnew" maxlength="24" placeholder="חדר חדש"><button type="submit">הוספה</button></form>
     </div>
     <div class="week" id="week" aria-label="לוח השקיה ל-4 השבועות הקרובים"></div>
-    <p class="note">תאריכי ההשקיה ההתחלתיים הם לדוגמה. לחצו "השקיתי היום" על כל צמח, או קבעו תאריך בכרטיס המלא. צמח שהושקה ביום אחר משובץ ליום ההשקיה הקרוב ביותר למועד שלו. העדכונים נשמרים בדפדפן הזה.</p>
+    <p class="note">לחיצה על צמח פותחת את הכרטיס המלא שלו. כל השינויים נשמרים ומסתנכרנים בין כל המכשירים.</p>
   </div>
 </section>
 
@@ -685,7 +685,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
-const VER='v20261129c';
+const VER='v20261129d';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
