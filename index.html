@@ -685,6 +685,9 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
+const VER='v20261129b';
+async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
+checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
 }
 </script>
