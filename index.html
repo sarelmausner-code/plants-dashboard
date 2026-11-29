@@ -624,7 +624,7 @@ function fertBox(){
 function week(){
   const cols=[[],[],[],[]];
   const ro=p=>{const v=rOf(p);return v?rooms.indexOf(v):999};
-  vis().forEach(p=>{const k=slot(p);if(k<4)cols[k].push(p)});
+  vis().forEach(p=>{for(let k=slot(p);k<4;k+=Math.max(1,wk(p)))cols[k].push(p)});
   cols.forEach(c=>c.sort((a,b)=>ro(a)-ro(b)));
   $('#week').innerHTML=cols.map((c,i)=>{const d=new Date(W0()+i*7*DAY);
     return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small>${fDueOn(d).length?`<br><span class="ftag">+ דישון: ${fDueOn(d).map(g=>FG[g].short).join(', ')}</span>`:''}${flDueOn(d)?'<br><span class="ftag fl">+ שטיפת מלחים</span>':''}</div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
@@ -685,7 +685,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
-const VER='v20261129b';
+const VER='v20261129c';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
