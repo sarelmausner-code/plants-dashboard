@@ -50,21 +50,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .sr-row button{border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:#f2f8f3;color:#1d5433}
 .sr-row #soff{background:transparent;color:#e6f1e9;border:1px solid rgba(255,255,255,.35);font-weight:400}
 .smsg{margin:10px 0 0 !important}
-.fert{background:#f2f8f3;color:#13231a;border-radius:16px;padding:16px;margin-top:14px}
+.care{padding-top:0}
+.fert{background:var(--sage);color:var(--ink);border-radius:16px;padding:18px;margin-top:16px}
+.fert .fwhen.due{color:var(--due)}
 .fert h2{font-size:24px;margin:0 0 4px}
 .fhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
-.fst{margin:0;font-size:16px;color:#34473b}
+.fst{margin:0;font-size:16px;color:var(--mute)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
-.fg{background:#fff;border:1px solid #d5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .fg h3{font-size:19px}
 .fg .fwhen{font-weight:700;font-size:15px}
-.fg .fwhen.due{color:#b8461b}
+.fg .fwhen.due{color:var(--due)}
 .fg .fhow{font-size:15px;line-height:1.45;margin:0}
-.fg .fpl{font-size:13px;color:#4d6156}
+.fg .fpl{font-size:13px;color:var(--mute)}
 .fg .btn{flex:none}
 .fert details{margin-top:10px}
 .fert summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
-.frules{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:#34473b}
+.frules{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--mute)}
 .ftag.fl{background:#9fd3f0}
 .fg.flush{border-color:#9fd3f0}
 .ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:#f2c14e;color:#13231a;border-radius:6px;padding:2px 8px}
@@ -202,7 +204,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       <form id="radd" class="radd"><label for="rnew" class="sr">שם חדר חדש</label><input id="rnew" maxlength="24" placeholder="חדר חדש"><button type="submit">הוספה</button></form>
     </div>
     <div class="week" id="week" aria-label="לוח השקיה ל-4 השבועות הקרובים"></div>
-    <section class="fert" id="fert" aria-label="דישון"></section>
     <p class="note">תאריכי ההשקיה ההתחלתיים הם לדוגמה. לחצו "השקיתי היום" על כל צמח, או קבעו תאריך בכרטיס המלא. צמח שהושקה ביום אחר משובץ ליום ההשקיה הקרוב ביותר למועד שלו. העדכונים נשמרים בדפדפן הזה.</p>
   </div>
 </section>
@@ -228,6 +229,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 <tr><td>צמיחה</td><td>קצב הצמיחה בעונת הגידול</td><td>איטי מאוד</td><td>מהיר מאוד</td><td>לא טוב ולא רע: קצב</td></tr>
 </tbody></table></div></details>
     <p class="foot">הזיהוי נעשה מהתמונות. בקורדילינה, בקלנכואה, בפייפר, באלוי, בסדומים ובסנציו הזיהוי משוער, אבל הנחיות הטיפול מתאימות גם לקרובים שלהם. מרווחי ההשקיה הם נקודת התחלה: תמיד לבדוק את האדמה עם האצבע.</p>
+  </div>
+</section>
+<section class="band care">
+  <div class="wrap">
+    <section class="fert" id="fert" aria-labelledby="fert-h"></section>
+    <section class="fert" id="flush" aria-labelledby="flush-h"></section>
   </div>
 </section>
 
@@ -599,7 +606,7 @@ function flushBox(){
   const when=doneT?'נשטף היום':!n?'':due?(+n.date<+today?'החודש, כבר הגיע הזמן':'החודש, ביום '+dn[wd]+' '+dd(n.date)):'הבאה: '+MN[n.date.getMonth()]+', יום '+dn[wd]+' '+dd(n.date);
   const nd=P.filter(p=>nod[p.id]);
   const btn=doneT?`<button class="btn w ok" data-fg="flush" aria-pressed="true" title="לחיצה נוספת מבטלת"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>נשטף היום</button>`:due?`<button class="btn w" data-fg="flush" aria-pressed="false">שטפתי</button>`:'';
-  return `<div class="fg flush"><h3>שטיפת מלחים</h3><div class="fwhen${due&&!doneT?' due':''}">${when}</div>
+  return `<div class="fhead"><h2 id="flush-h">שטיפת מלחים</h2><p class="fst fwhen${due&&!doneT?' due':''}">${when}</p></div><div class="fg flush">
   <p class="fhow">3 פעמים בשנה: מרץ, יוני ואוקטובר. השקיה איטית ובשפע, בערך פי 2 מנפח העציץ, בכיור או במקלחת. לתת לנקז עד הסוף ולרוקן את התחתית. סוקולנטים: בבוקר, ולא להשקות שוב עד שהאדמה יבשה.</p>
   <p class="fhow">קרום לבן על האדמה או על שפת העציץ? לשטוף כבר עכשיו, בלי לחכות. בחורף: רק צמחים שאוהבים לחות, לא סוקולנטים.</p>
   <div class="fpl">${nd.length?'בלי חור ניקוז, לא שוטפים, רק מגרדים את השכבה העליונה: '+nd.map(p=>p.name).join(', '):'עציץ בלי חור ניקוז? מסמנים אותו בכרטיס המלא של הצמח, והוא יוצא מהשטיפה.'}</div>${btn}</div>`}
@@ -614,9 +621,9 @@ function fertBox(){
     return `<div class="fg"><h3>${FG[g].name}</h3><div class="fwhen${due&&fert[g]!=fmt(today)?' due':''}">${when}</div><p class="fhow">${FG[g].how}</p><div class="fpl">${names(g)}</div>${inSeason()||fert[g]==fmt(today)?fbtn(g):''}</div>`};
   const rules=`<ul class="frules"><li>מדשנים רק על אדמה לחה, לא על אדמה יבשה. הכי נוח: להוסיף את הדשן למי ההשקיה.</li><li>לא מדשנים צמח חולה, או צמח שהועבר לעציץ חדש בחודש האחרון.</li><li>עדיף קצת פחות מדי מאשר יותר מדי: עודף דשן שורף שורשים.</li><li>פעם בכמה חודשים, להשקות בשפע במים נקיים כדי לשטוף מלחים שהצטברו באדמה.</li></ul>`;
   const grid=`<div class="fgrid">${Object.keys(FG).map(card).join('')}</div>`;
-  const fl=flushBox();
-  if(inSeason()){$('#fert').innerHTML=`<div class="fhead"><h2>דישון ושטיפה</h2><p class="fst">ביום ההשקיה הראשון בכל חודש</p></div>${grid}<div class="fgrid">${fl}</div><details><summary>כללים לדישון</summary>${rules}</details>`}
-  else{const n=fNext('fol');$('#fert').innerHTML=`<div class="fhead"><h2>דישון ושטיפה</h2><p class="fst">לא מדשנים בחורף. הדישון הבא: ${n?'יום '+dn[wd]+' '+dd(n.date)+' ('+MN[n.date.getMonth()]+')':'מרץ'}, לכל שלוש הקבוצות.</p></div><div class="fgrid">${fl}</div><details><summary>הנחיות דישון לכל קבוצה</summary>${grid}${rules}</details>`}
+  $('#flush').innerHTML=flushBox();
+  if(inSeason()){$('#fert').innerHTML=`<div class="fhead"><h2 id="fert-h">דישון</h2><p class="fst">ביום ההשקיה הראשון בכל חודש</p></div>${grid}<details><summary>כללים לדישון</summary>${rules}</details>`}
+  else{const n=fNext('fol');$('#fert').innerHTML=`<div class="fhead"><h2 id="fert-h">דישון</h2><p class="fst">לא מדשנים בחורף. הדישון הבא: ${n?'יום '+dn[wd]+' '+dd(n.date)+' ('+MN[n.date.getMonth()]+')':'מרץ'}, לכל שלוש הקבוצות.</p></div><details><summary>הנחיות דישון לכל קבוצה</summary>${grid}${rules}</details>`}
 }
 function week(){
   const cols=[[],[],[],[]];
