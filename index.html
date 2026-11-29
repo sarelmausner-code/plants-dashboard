@@ -50,6 +50,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .sr-row button{border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;background:#f2f8f3;color:#1d5433}
 .sr-row #soff{background:transparent;color:#e6f1e9;border:1px solid rgba(255,255,255,.35);font-weight:400}
 .smsg{margin:10px 0 0 !important}
+.fert{background:#f2f8f3;color:#13231a;border-radius:16px;padding:16px;margin-top:14px}
+.fert h2{font-size:24px;margin:0 0 4px}
+.fhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.fst{margin:0;font-size:16px;color:#34473b}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.fg{background:#fff;border:1px solid #d5e3d9;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.fg h3{font-size:19px}
+.fg .fwhen{font-weight:700;font-size:15px}
+.fg .fwhen.due{color:#b8461b}
+.fg .fhow{font-size:15px;line-height:1.45;margin:0}
+.fg .fpl{font-size:13px;color:#4d6156}
+.fg .btn{flex:none}
+.fert details{margin-top:10px}
+.fert summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.frules{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:#34473b}
+.ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:#f2c14e;color:#13231a;border-radius:6px;padding:2px 8px}
 .rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .rc{border:1px solid rgba(255,255,255,.35);background:transparent;color:#e6f1e9;border-radius:999px;padding:8px 14px;min-height:44px}
 .rc[aria-pressed=true]{background:#f2f8f3;border-color:#f2f8f3;color:#1d5433;font-weight:700}
@@ -182,6 +198,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       <form id="radd" class="radd"><label for="rnew" class="sr">שם חדר חדש</label><input id="rnew" maxlength="24" placeholder="חדר חדש"><button type="submit">הוספה</button></form>
     </div>
     <div class="week" id="week" aria-label="לוח השקיה ל-4 השבועות הקרובים"></div>
+    <section class="fert" id="fert" aria-label="דישון"></section>
     <p class="note">תאריכי ההשקיה ההתחלתיים הם לדוגמה. לחצו "השקיתי היום" על כל צמח, או קבעו תאריך בכרטיס המלא. צמח שהושקה ביום אחר משובץ ליום ההשקיה הקרוב ביותר למועד שלו. העדכונים נשמרים בדפדפן הזה.</p>
   </div>
 </section>
@@ -217,7 +234,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 <script>
 {
 const P=[
-{id:'spath',img:'img/v2/spathiphyllum.jpg',name:'ספטיפילום',alias:'שושנת השלום',lat:'Spathiphyllum sp.',wk:[1,1],m:[4,3,4,3,2,3],low:1,easy:1,pet:0,
+{id:'spath',fg:'fol',img:'img/v2/spathiphyllum.jpg',name:'ספטיפילום',alias:'שושנת השלום',lat:'Spathiphyllum sp.',wk:[1,1],m:[4,3,4,3,2,3],low:1,easy:1,pet:0,
 desc:'צמח ממשפחת הלופיים מיערות הגשם של אמריקה הטרופית. ה"פרח" הלבן הוא בעצם עלה מותאם (מתחלת) שעוטף את השיבולת, ועליה הפרחים האמיתיים הזעירים.',
 water:'אוהב אדמה לחה באופן קבוע. הוא מודיע כשהוא צמא: העלים צונחים, ומתיישרים כמה שעות אחרי השקיה. עדיף להשקות רגע לפני הצניחה, כי צניחות חוזרות מייצרות קצוות חומים. לרוקן את התחתית 20 דקות אחרי ההשקיה.',
 light:'אור בינוני עד בהיר, מפוזר. מסתדר באור נמוך, אבל אז כמעט לא יפרח. שמש ישירה שורפת את העלים.',
@@ -232,7 +249,7 @@ prob:'קצוות חומים: כלור ופלואוריד במי ברז, אווי
 tox:'רעיל. מכיל גבישי קלציום אוקסלט שגורמים לצריבה ולגירוי בפה אצל חתולים, כלבים וילדים. מגע ביד אינו מסוכן.',
 fun:'הוא מופיע במחקר נאס"א מ-1989 על צמחים שמנקים אוויר. בבית רגיל ההשפעה על איכות האוויר זניחה, אבל הצמח עדיין יפהפה.',
 mine:'הוא פורח יפה, ופרח אחד כבר משחים בקצה, אז אפשר לחתוך אותו בבסיס הגבעול. על כמה עלים תחתונים רואים נקודות צהבהבות קטנות. אם הן יורדות בניגוב, זו אבקה שנשרה מהפרחים. אם לא, לבדוק את גב העלים: נקודות כאלה יכולות להיות סימן לאקריות או לתריפס, שאוהבים אוויר יבש.'},
-{id:'cord',img:'img/v2/cordyline.jpg',name:'קורדילינה',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאגלאונמה',lat:'Cordyline fruticosa, זן ירוק-צהוב (משוער)',wk:[1,2],m:[3,4,4,3,3,3],low:0,easy:0,pet:0,
+{id:'cord',fg:'fol',img:'img/v2/cordyline.jpg',name:'קורדילינה',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאגלאונמה',lat:'Cordyline fruticosa, זן ירוק-צהוב (משוער)',wk:[1,2],m:[3,4,4,3,3,3],low:0,easy:0,pet:0,
 desc:'מדרום-מזרח אסיה ומאיי האוקיינוס השקט, קרובה של הדרקנה. עלים ארוכים על פטוטרות, ירוקים כהים עם פסים ושוליים צהובים-קרם, על כמה גבעולים עם טבעות. בצילום החדש ברור שזו לא אגלאונמה. הטיפול זהה כמעט לגמרי לזה של דרקנה צבעונית.',
 water:'אוהבת אדמה לחה באופן אחיד, לא רטובה. להשקות כשה-2–3 ס"מ העליונים יבשים. בעציץ עם מאגר: בקיץ אפשר למלא כל שבוע, בחורף לחכות שהמאגר יתרוקן ועוד כמה ימים.',
 light:'אור בהיר מפוזר. הפסים הצהובים צריכים אור כדי להישמר, ובאור חלש העלים מוריקים. בלי שמש צהריים ישירה.',
@@ -247,7 +264,7 @@ prob:'קצוות ועלים חומים ומתולתלים: אוויר יבש, פ
 tox:'רעילה לחתולים ולכלבים (ספונינים).',
 fun:'בהוואי עלי הקורדילינה (Ti) שימשו לחצאיות הולה, לעטיפת מזון ולגגות, והיא נחשבת צמח מגן.',
 mine:'יש לא מעט עלים תחתונים עם קצוות חומים ומתולתלים. כדאי להסיר את העלים היבשים לגמרי ולגזום קצוות, להעלות לחות (מגש חלוקים או קבוצת צמחים), ולוודא שהמאגר לא מלא כל הזמן בחורף.'},
-{id:'trad',img:'img/v2/tradescantia.jpg',name:'טרדסקנטיה סגולה',alias:'יהודי נודד',lat:'Tradescantia zebrina',wk:[1,1],m:[3,4,3,4,2,5],low:0,easy:1,pet:0,
+{id:'trad',fg:'fol',img:'img/v2/tradescantia.jpg',name:'טרדסקנטיה סגולה',alias:'יהודי נודד',lat:'Tradescantia zebrina',wk:[1,1],m:[3,4,3,4,2,5],low:0,easy:1,pet:0,
 desc:'צמח נשפך ממקסיקו ומרכז אמריקה, עם עלים סגולים ופסים כסופים. צומח מהר ונראה מצוין כשהוא נשפך ממדף.',
 water:'להשקות כשה-2–3 ס"מ העליונים יבשים. לא אוהב לעמוד במים, ובחורף צריך פחות.',
 light:'אור בהיר מפוזר. באור חלש הסגול והכסף דוהים והגבעולים מתארכים ומתדללים. קצת שמש בוקר משפרת את הצבע.',
@@ -262,7 +279,7 @@ prob:'עלים ירקרקים או דהויים: חוסר אור. גבעולים
 tox:'המוהל עלול לגרות את העור. גורם לגירוי קל אצל חתולים וכלבים שלועסים אותו.',
 fun:'השם האנגלי Inch plant נובע מהקצב שלו: באביב הוא מתארך בערך אינץ\' בשבוע.',
 mine:'בחלק העליון רואים גבעולים קירחים עם קצוות חתוכים, וכמה עלים יבשים. זה הזמן לגזום את הגבעולים הארוכים, להעמיד את הקצוות בכוס מים ולשתול אותם בחזרה בעציץ כדי שיהיה מלא. הפסים הכסופים הבולטים מעידים שהוא מקבל מספיק אור.'},
-{id:'fern',img:'img/v2/fern.jpg',name:'שרך בוסטון',alias:'Boston fern',lat:'Nephrolepis exaltata',wk:[1,1],m:[4,3,4,2,4,3],low:1,easy:0,pet:1,
+{id:'fern',fg:'sens',img:'img/v2/fern.jpg',name:'שרך בוסטון',alias:'Boston fern',lat:'Nephrolepis exaltata',wk:[1,1],m:[4,3,4,2,4,3],low:1,easy:0,pet:1,
 desc:'שרך מהאזורים הטרופיים של אמריקה, מהשרכים הפופולריים ביותר לגידול בבית. בשרך שלך העלים מחולקים ומשוננים יותר מהרגיל, כנראה אחד מזני התחרה של שרך בוסטון.',
 water:'לשמור על אדמה לחה באופן אחיד, לא בוצית. להשקות כשהס"מ העליון מתחיל להתייבש. לא לתת לו להתייבש לגמרי: עלים שהתייבשו לא חוזרים. בימי קיץ חמים כדאי לבדוק גם באמצע השבוע, ואם הס"מ העליון יבש, להוסיף מעט מים.',
 light:'אור בהיר מפוזר. באור חלש הוא מדלדל ומשיר עלים. שמש ישירה צורבת ומצהיבה את העלים.',
@@ -277,7 +294,7 @@ prob:'קצוות חומים ונשירת עלעלים: אוויר יבש או ח
 tox:'לא רעיל לבני אדם, לחתולים ולכלבים.',
 fun:'שרך בוסטון הוא מוטציה שהתגלתה ב-1894 במשלוח שרכים לבוסטון, ומשם השם. בתקופה הוויקטוריאנית הוא היה צמח הבית הפופולרי ביותר.',
 mine:'נראה בריא, עם עלים חדשים בהירים במרכז, סימן שהוא צומח. העציץ עם תחתית מצוין. בחורף עם חימום כדאי להעמיד אותו ליד צמחים אחרים או על מגש חלוקים.'},
-{id:'piper',img:'img/v2/piper.jpg',name:'פייפר אדום',alias:'Red Betel, זיהוי משוער',lat:'Piper crocatum (משוער)',wk:[1,1],m:[4,3,4,3,3,4],low:0,easy:0,pet:2,
+{id:'piper',fg:'fol',img:'img/v2/piper.jpg',name:'פייפר אדום',alias:'Red Betel, זיהוי משוער',lat:'Piper crocatum (משוער)',wk:[1,1],m:[4,3,4,3,3,4],low:0,easy:0,pet:2,
 desc:'מטפס טרופי מדרום-מזרח אסיה, קרוב של צמח הפלפל השחור. עלים בצורת לב, ירוקים כהים עם רשת כסופה-ורודה מלמעלה ובורדו מלמטה. הזיהוי משוער: הוא דומה גם ל-Cissus discolor, והטיפול בשניהם כמעט זהה.',
 water:'לשמור על אדמה לחה קלות. להשקות כשה-2 ס"מ העליונים יבשים. לא לתת לו להתייבש לגמרי, ולא להשאיר מים עומדים בתחתית.',
 light:'אור בהיר מפוזר. באור חלש הדוגמה הכסופה דוהה. שמש ישירה שורפת את העלים.',
@@ -292,7 +309,7 @@ prob:'קצוות חומים ופריכים: אוויר יבש. נשירת עלי
 tox:'לא ידוע כרעיל, וגם Cissus discolor נחשב לא רעיל. מכיוון שהזיהוי משוער, עדיף להרחיק מחיות מחמד.',
 fun:'באינדונזיה משתמשים בעלים שלו ברפואה עממית, ושם הוא נקרא sirih merah, כלומר "בטל אדום".',
 mine:'נראה בריא ומשתלשל יפה מהמדף. העלים שנראים חומים-אדמדמים בלי דוגמה הם בעצם הגב הבורדו של העלה. אם עלים מתחילים להתייבש בקצוות, זה סימן לאוויר יבש.'},
-{id:'brachy',img:'img/v2/brachychiton.jpg',name:'עץ האהבה',alias:'עץ בקבוק בונסאי, כנראה ברכיכיטון אדרי',lat:'Brachychiton acerifolius (משוער)',wk:[1,2],m:[2,5,2,4,3,3],low:0,easy:0,pet:2,
+{id:'brachy',fg:'fol',img:'img/v2/brachychiton.jpg',name:'עץ האהבה',alias:'עץ בקבוק בונסאי, כנראה ברכיכיטון אדרי',lat:'Brachychiton acerifolius (משוער)',wk:[1,2],m:[2,5,2,4,3,3],low:0,easy:0,pet:2,
 desc:'נמכר בשם "עץ האהבה", אבל זה שם מסחרי. בפועל זה עץ בקבוק (ברכיכיטון) מאוסטרליה, מגודל כבונסאי קטן. העלים המאונים דמויי עלי אדר מתאימים לברכיכיטון אדרי. הגזע המעובה והמפותל אוגר מים, והעלים הצעירים מאונים בצורת כף יד. בטבע הוא עץ גדול, ובעציץ קטן עם גיזום הוא נשאר מיניאטורי.',
 water:'לתת לאדמה להתייבש בין השקיות, כי הגזע אוגר מים. עציץ בונסאי קטן מתייבש מהר יותר מעציץ רגיל, ולכן בקיץ פעם בשבוע ובחורף כל שבועיים. להשקות עד שמים יוצאים מהניקוז. שכבת החצץ והאבנים מסתירה את האדמה, אז לבדוק לחות עם שיפוד עץ שתוחבים עמוק ובודקים אם יצא לח.',
 light:'הרבה אור, עדיף כמה שעות שמש ישירה. בתוך הבית ליד החלון הכי מואר. רחוק מחלון הוא יתארך ויחלש.',
@@ -307,7 +324,7 @@ prob:'הצהבה ונשירת עלים: עודף מים או קור. גבעול�
 tox:'אין מידע מבוסס על רעילות העלים. בתרמילים של ברכיכיטון יש שערות מגרות. עדיף להרחיק מחיות מחמד.',
 fun:'באוסטרליה ברכיכיטון אדרי נקרא Illawarra Flame Tree: כשהוא בוגר הוא משיר עלים ומתכסה כולו בפרחים אדומים בצורת פעמון. כבונסאי בתוך הבית הוא כמעט אף פעם לא פורח.',
 mine:'נראה בריא עם עלים ירוקים מלאים. הוא עומד על שולחן האוכל, כנראה רחוק מהחלון: זה הצמח שהכי ירוויח מהזזה למקום מואר יותר. העלים הגדולים יחסית לגודל העץ הם סימן שהוא מחפש אור. במקום מואר יותר העלים יהיו קטנים וצפופים, כמו שמצפים מבונסאי.'},
-{id:'drac',img:'img/v2/dracaena.jpg',name:'דרקנה טריקולור',alias:'דרקנה מרגינטה',lat:"Dracaena marginata 'Tricolor'",wk:[1,2],m:[2,3,2,5,1,2],low:1,easy:1,pet:0,
+{id:'drac',fg:'sens',img:'img/v2/dracaena.jpg',name:'דרקנה טריקולור',alias:'דרקנה מרגינטה',lat:"Dracaena marginata 'Tricolor'",wk:[1,2],m:[2,3,2,5,1,2],low:1,easy:1,pet:0,
 desc:"ממדגסקר. עלים צרים וחדים עם פסים בירוק, קרם וורוד-אדום, הסימן של הזן 'Tricolor'. צומחת על גבעול דמוי גזע. בצילום החדש רואים שהיא שתולה בעציץ פנימי שחור בתוך האגרטל הדקורטיבי.",
 water:'להשקות כשמחצית האדמה העליונה יבשה. אחרי השקיה להרים את העציץ הפנימי ולבדוק שלא נשארו מים בתחתית האגרטל, כי מים עומדים מרקיבים את השורשים.',
 light:'אור בהיר מפוזר. הזן הצבעוני צריך יותר אור מהירוק כדי לשמור על הפסים הוורודים. שמש צהריים ישירה צורבת.',
@@ -322,7 +339,7 @@ prob:'קצוות חומים: פלואוריד במי הברז או יובש. כ�
 tox:'רעילה לכלבים ולחתולים (ספונינים): הקאות וריור.',
 fun:'השם Dracaena פירושו "דרקונית" ביוונית, בזכות השרף האדום של קרובה, עץ דם הדרקון.',
 mine:'נראית בריאה עם צבע טוב. כמה עלים תחתונים ארוכים צונחים, וזה טבעי. בגלל העציץ הפנימי, הדבר החשוב הוא לוודא שלא מצטברים מים בתחתית האגרטל.'},
-{id:'pothos',img:'img/v2/pothos.jpg',name:'פוטוס',alias:'אפיפרמנום זהוב',lat:'Epipremnum aureum',wk:[1,2],m:[3,2,2,5,1,4],low:1,easy:1,pet:0,
+{id:'pothos',fg:'fol',img:'img/v2/pothos.jpg',name:'פוטוס',alias:'אפיפרמנום זהוב',lat:'Epipremnum aureum',wk:[1,2],m:[3,2,2,5,1,4],low:1,easy:1,pet:0,
 desc:'מטפס ממשפחת הלופיים מאיי האוקיינוס השקט. עלים בצורת לב, ירוקים עם כתמים ופסים צהובים. מצמחי הבית הקלים והסלחניים ביותר.',
 water:'להשקות כשה-3–5 ס"מ העליונים יבשים. עלים צונחים קלות מסמנים צמא. בחורף פחות.',
 light:'מסתדר באור נמוך, אבל הכתמים הצהובים נשמרים יותר באור בינוני-בהיר מפוזר. בלי שמש צהריים.',
@@ -337,7 +354,7 @@ prob:'עלים צהובים: עודף מים. כתמים חומים עם היל�
 tox:'רעיל: קלציום אוקסלט. גורם לצריבה בפה לחתולים, כלבים וילדים.',
 fun:'בטבע, כשהוא מטפס על גזעי עצים, העלים שלו מגיעים ליותר מחצי מטר ומקבלים חריצים כמו מונסטרה.',
 mine:'נראה מלא ובריא. בעלה אחד יש כתם חום ויבש גדול, ואפשר לחתוך את העלה. אם מופיעים כתמים נוספים עם הילה צהובה, לתת לאדמה להתייבש יותר בין השקיות. הוא ליד מכשיר חשמלי: לוודא שאוויר חם מהמכשיר לא נושב עליו.'},
-{id:'sans',img:'img/v2/sansevieria.jpg',name:'סנסיווירה',alias:'לשון חמות',lat:"Dracaena trifasciata 'Laurentii'",wk:[2,4],m:[1,2,1,5,1,1],low:1,easy:1,pet:0,
+{id:'sans',fg:'succ',img:'img/v2/sansevieria.jpg',name:'סנסיווירה',alias:'לשון חמות',lat:"Dracaena trifasciata 'Laurentii'",wk:[2,4],m:[1,2,1,5,1,1],low:1,easy:1,pet:0,
 desc:"ממערב אפריקה. עלים זקופים ועבים עם פסי זיגזג ושוליים צהובים, הסימן של הזן 'Laurentii'. כמעט בלתי אפשרי להרוג אותה. היום היא מסווגת בסוג דרקנה.",
 water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות, ואם האדמה עדיין לחה, לדלג על פעם. עודף מים הוא סיבת המוות מספר אחת שלה.',
 light:'כל אור, מצל ועד שמש חלקית. ליד חלון היא תצמח מהר יותר ותוציא עלים חדשים.',
@@ -352,7 +369,7 @@ prob:'עלים רכים, נופלים או צהובים בבסיס: רקבון �
 tox:'רעילה במידה קלה לחתולים ולכלבים (ספונינים).',
 fun:'היא עושה פוטוסינתזה מסוג CAM: פותחת פיוניות בלילה ולא ביום, כדי לחסוך במים.',
 mine:'נראית בריאה וצפופה. בעלה אחד יש כתם בהיר ויבש: זו צלקת מפגיעה ישנה, היא לא תחלים אבל גם לא מזיקה. נראה שהיא בעציץ עם מאגר מים: אצלה לא כדאי למלא את המאגר, אלא להשקות מלמעלה בכמות קטנה, כדי שהשורשים לא יעמדו במים.'},
-{id:'kal',img:'img/v2/kalanchoe.jpg',name:'קלנכואה מגוונת',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאכבריה',lat:"Kalanchoe fedtschenkoi 'Variegata' (משוער)",wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
+{id:'kal',fg:'succ',img:'img/v2/kalanchoe.jpg',name:'קלנכואה מגוונת',alias:'זיהוי מתוקן: קודם זיהיתי אותה כאכבריה',lat:"Kalanchoe fedtschenkoi 'Variegata' (משוער)",wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
 desc:'סוקולנט ממדגסקר ממשפחת הטבוריים. עלים בשרניים עם שוליים משוננים בגוונים של ירוק, קרם וורוד. הוורוד מתחזק באור חזק. בצילום הראשון היא נראתה כמו רוזטה, אבל בצילום החדש רואים שזו קלנכואה.',
 water:'להשקות רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את העלים.',
 light:'הרבה אור, כולל כמה שעות שמש. באור חלש הגבעולים מתארכים והצבע הוורוד נעלם.',
@@ -367,7 +384,7 @@ prob:'כתמים שחורים ועלים רכים: עודף מים או פטרי
 tox:'רעילה לחתולים ולכלבים: קלנכואות מכילות חומרים שמשפיעים על הלב. לשמור הרחק מחיות מחמד.',
 fun:'קלנכואות רבות מייצרות צמחונים זעירים לאורך שולי העלה, כל אחד שיבוט של צמח האם. לקרובה שלה קוראים בגלל זה "אם אלפים".',
 mine:'בצילום החדש רואים כמה עלים עם כתמים שחורים ועלים ישנים פגועים. זה סימן אפשרי לעודף מים בעציץ בלי ניקוז. כדאי להסיר את העלים הפגועים, לתת לאדמה להתייבש לגמרי, ולשקול להעביר אותה לעציץ עם חור ניקוז ואדמת קקטוסים.'},
-{id:'aloe',img:'img/v2/aloe.jpg',name:'אלוי תחרה',alias:'זיהוי משוער',lat:'Aristaloe aristata (משוער)',wk:[2,4],m:[1,4,1,5,1,2],low:0,easy:1,pet:0,
+{id:'aloe',fg:'succ',img:'img/v2/aloe.jpg',name:'אלוי תחרה',alias:'זיהוי משוער',lat:'Aristaloe aristata (משוער)',wk:[2,4],m:[1,4,1,5,1,2],low:0,easy:1,pet:0,
 desc:'סוקולנט קטן מדרום אפריקה, קרוב של האלוי. רוזטה צפופה של עלים ירוקים כהים עם נקודות לבנות בולטות ושיניים רכות לאורך השוליים. מהסוקולנטים שהכי מתאימים לגידול בבית.',
 water:'להשקות כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. לא להשאיר מים בתוך הרוזטה.',
 light:'אור בהיר, עדיף עם קצת שמש בוקר. מסתדר באור בינוני טוב יותר מרוב הסוקולנטים.',
@@ -382,7 +399,7 @@ prob:'עלים רכים ושקופים בבסיס: עודף מים. קצוות �
 tox:'כמו צמחי אלוי אחרים, עלול לגרום להקאות ולשלשול אצל חיות שלועסות אותו. עדיף להרחיק.',
 fun:'בניגוד לרוב האלויים, הוא פורח בקלות בבית: בסוף האביב יוצא גבעול גבוה עם פרחים כתומים-אדומים בצורת צינור.',
 mine:'נראה בריא וקומפקטי. העציץ הקרמי הקטן כנראה בלי ניקוז, ויש טחב על פני האדמה, אז להשקות במשורה ולבדוק שהאדמה יבשה לפני כל השקיה.'},
-{id:'fitt',img:'img/v2/fittonia.jpg',name:'פיטוניה',alias:'צמח העצבים: לבנה ואדומה בעציץ אחד',lat:'Fittonia albivenis',room:'מקלחת',wk:[1,1],m:[4,2,5,2,3,3],low:1,easy:0,pet:1,
+{id:'fitt',fg:'sens',img:'img/v2/fittonia.jpg',name:'פיטוניה',alias:'צמח העצבים: לבנה ואדומה בעציץ אחד',lat:'Fittonia albivenis',room:'מקלחת',wk:[1,1],m:[4,2,5,2,3,3],low:1,easy:0,pet:1,
 desc:'ממשפחת הקנתיים, מיערות הגשם של פרו. עלים עם רשת עורקים בולטת: לבנה בצמח אחד וורודה-אדומה בשני. שני הצמחים חולקים עציץ אחד, והטיפול בהם זהה. צמח קטן ונמוך שמתאים במיוחד למקלחת בזכות הלחות.',
 water:'אוהבת אדמה לחה כל הזמן. כשהיא צמאה היא "מתעלפת": כל העלים צונחים בבת אחת, ומתאוששים תוך שעה אחרי השקיה. עדיף לא להגיע לזה לעתים קרובות. בקיץ לבדוק גם באמצע השבוע.',
 light:'אור נמוך עד בינוני מפוזר. שמש ישירה שורפת את העלים ומדהה את הצבע.',
@@ -397,7 +414,7 @@ prob:'עלים מסתלסלים ופריכים: אוויר יבש או צמא. �
 tox:'לא רעילה לבני אדם ולחיות מחמד.',
 fun:'הכינוי "צמח העצבים" בא מרשת העורקים, שנראית כמו מערכת עצבים. היא מתעלפת כשהיא צמאה וקמה לתחייה אחרי השקיה.',
 mine:'שתי הפיטוניות נראות בריאות ומלאות. כדאי לבדוק אם לעציץ הצפרדעים יש חור ניקוז, ואם לא, להשקות בכמות קטנה. המקלחת מקום מצוין בשבילן, כל עוד מגיע אליהן קצת אור יום.'},
-{id:'ghost',img:'img/v2/ghost.jpg',name:'צמח רפאים',alias:'גרפטוסדום',lat:'Graptopetalum / Graptosedum',wk:[2,4],m:[1,5,1,5,1,3],low:0,easy:1,pet:1,
+{id:'ghost',fg:'succ',img:'img/v2/ghost.jpg',name:'צמח רפאים',alias:'גרפטוסדום',lat:'Graptopetalum / Graptosedum',wk:[2,4],m:[1,5,1,5,1,3],low:0,easy:1,pet:1,
 desc:'סוקולנט ממשפחת הטבוריים. רוזטות של עלים בשרניים בגוון ירוק-ורוד על גבעולים שמתארכים ונשפכים עם הזמן. ככל שהוא מקבל יותר שמש, הוא ורוד יותר.',
 water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את הרוזטות.',
 light:'שמש ישירה, כמה שיותר. אדן חלון דרומי או מערבי, או מרפסת.',
@@ -412,7 +429,7 @@ prob:'עלים רכים ושקופים: עודף מים. רווחים גדולי
 tox:'לא רעיל.',
 fun:'העלים נושרים בקלות כשנוגעים בהם, וזו הדרך שלו להתרבות בטבע: כל עלה שנופל הופך לצמח חדש.',
 mine:'נראה בריא, עם קצוות ורודים יפים. רואים באדמה צמחונים קטנים שכבר צמחו מעלים שנשרו. כדאי לבדוק שלעציץ יש חור ניקוז.'},
-{id:'kalt',img:'img/v2/kalt.jpg',name:'אוזן חתול',alias:'קלנכואה טומנטוזה',lat:'Kalanchoe tomentosa',wk:[2,4],m:[1,4,1,4,2,2],low:0,easy:1,pet:0,
+{id:'kalt',fg:'succ',img:'img/v2/kalt.jpg',name:'אוזן חתול',alias:'קלנכואה טומנטוזה',lat:'Kalanchoe tomentosa',wk:[2,4],m:[1,4,1,4,2,2],low:0,easy:1,pet:0,
 desc:'סוקולנט ממדגסקר. עלים מכוסים פלומה כסופה רכה, עם כתמים חומים על השיניים בשולי העלה. הכתמים האלה טבעיים ולא מחלה.',
 water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. להשקות את האדמה ולא את העלים, כי מים נתקעים בפלומה.',
 light:'אור בהיר עם מעט שמש. אדן חלון מואר מתאים.',
@@ -427,7 +444,7 @@ prob:'עלים רכים ומשחירים: עודף מים או רטיבות על
 tox:'רעילה לחתולים ולכלבים, כמו כל הקלנכואות.',
 fun:'הפלומה מחזירה חלק מקרני השמש ומקטינה התאדות. זה מעין בגד נגד שמש ויובש.',
 mine:'כמה עלים תחתונים פגועים, ויש אדמה על העלים מהשתילה. לנקות במברשת רכה ויבשה, לא במים. את העלים הפגועים אפשר להסיר.'},
-{id:'lime',img:'img/v2/sedumlime.jpg',name:'סדום ליים',alias:'סדום זהוב',lat:"Sedum makinoi 'Ogon' (משוער)",wk:[1,2],m:[2,4,2,3,2,4],low:0,easy:1,pet:1,
+{id:'lime',fg:'succ',img:'img/v2/sedumlime.jpg',name:'סדום ליים',alias:'סדום זהוב',lat:"Sedum makinoi 'Ogon' (משוער)",wk:[1,2],m:[2,4,2,3,2,4],low:0,easy:1,pet:1,
 desc:'סדום זוחל ונשפך עם עלים עגולים וקטנים בירוק-ליים זוהר. מתאים לעציץ תלוי או לאדן.',
 water:'בקיץ כל שבוע, בחורף כל שבועיים. פחות סוקולנטי מרוב הסדומים, אז לא לתת לו להתייבש לזמן רב.',
 light:'אור בהיר עם שמש בוקר. שמש צהריים חזקה בקיץ שורפת את הצבע.',
@@ -442,7 +459,7 @@ prob:'צבע מוריק וגבעולים מתארכים: חוסר אור. עלי
 tox:'נחשב לא רעיל.',
 fun:'Ogon פירושו "זהב" ביפנית. באור חלש הצבע הזוהר מוריק.',
 mine:'נראה בריא ובצבע טוב. כמה גבעולים מתארכים, סימן שהוא מחפש עוד אור, אז אדן החלון הוא המקום הנכון בשבילו.'},
-{id:'sblue',img:'img/v2/sedumblue.jpg',name:'סדום כחלחל',alias:'זיהוי מתוקן: קודם זיהיתי אותו כקורנית',lat:'Sedum hispanicum / dasyphyllum (משוער)',wk:[2,4],m:[1,5,1,4,1,4],low:0,easy:1,pet:1,
+{id:'sblue',fg:'succ',img:'img/v2/sedumblue.jpg',name:'סדום כחלחל',alias:'זיהוי מתוקן: קודם זיהיתי אותו כקורנית',lat:'Sedum hispanicum / dasyphyllum (משוער)',wk:[2,4],m:[1,5,1,4,1,4],low:0,easy:1,pet:1,
 desc:'סדום זוחל עם עלים זעירים ובשרניים בגוון כחלחל-אפור, על גבעולים דקים שיוצרים כרית צפופה. בצילום מקרוב רואים שהעלים בשרניים, ולכן זה כנראה סדום ולא תימין. אם לשפשף עלה ויש ריח של תימין, הזיהוי הקודם היה נכון.',
 water:'רק כשהאדמה יבשה. בקיץ כל שבועיים, בחורף כל 4 שבועות.',
 light:'שמש ישירה. באור חלש הגבעולים מתארכים והכרית נפתחת באמצע.',
@@ -457,7 +474,7 @@ prob:'מרכז מצהיב ויבש: מים שנשארים במרכז הכרית,
 tox:'נחשב לא רעיל.',
 fun:'באנגלית סדומים נקראים Stonecrop, "גדל על אבנים", כי בטבע הם צומחים בסדקים של סלעים.',
 mine:'במרכז העציץ יש גבעולים מצהיבים ויבשים. להסיר אותם בעדינות, לתת לאדמה להתייבש לגמרי בין השקיות, ולהשקות בשוליים ולא במרכז הכרית.'},
-{id:'senecio',img:'img/v2/senecio.jpg',name:'סנציו אצבעות',alias:'אצבעות ירוקות',lat:'Senecio barbertonicus (משוער)',wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
+{id:'senecio',fg:'succ',img:'img/v2/senecio.jpg',name:'סנציו אצבעות',alias:'אצבעות ירוקות',lat:'Senecio barbertonicus (משוער)',wk:[2,4],m:[1,5,1,4,2,3],low:0,easy:1,pet:0,
 desc:'סוקולנט מדרום אפריקה עם עלים גליליים, ירוקים בהירים ומחודדים, שמכוונים כלפי מעלה. עם השנים יכול להפוך לשיח קטן.',
 water:'רק כשהאדמה יבשה לגמרי. בקיץ כל שבועיים, בחורף כל 4 שבועות. עציץ קטן מתייבש מהר יחסית.',
 light:'שמש ישירה. באור חלש העלים מתארכים ונוטים הצידה.',
@@ -477,7 +494,8 @@ const DAY=864e5,KEY='plants-watered-v1';
 const today=new Date();today.setHours(0,0,0,0);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10,fitt:3,ghost:10,kalt:12,lime:4,sblue:9,senecio:15};
-let log={},prev={};
+let log={},prev={},fert={},fprev={};
+try{fert=JSON.parse(localStorage.getItem('plants-fert')||'{}')||{};fprev=JSON.parse(localStorage.getItem('plants-fprev')||'{}')||{}}catch(e){}
 try{prev=JSON.parse(localStorage.getItem('plants-prev')||'{}')||{}}catch(e){}
 try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
@@ -486,9 +504,9 @@ let code='m3ttd4o77yz23y8hnpjd',syncSt='off',lastPush=0,pushT=0,es=null,ready=fa
 const docUrl=()=>DB+code+'.json';
 const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור',off:''}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
 function push(){if(!code||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{lastPush=Date.now();setSt('busy');
-  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
+  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,fert,fprev,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
 function applyDoc(d){if(!d||!d.updated||d.updated<=lastPush)return;
-  log=d.log||{};prev=d.prev||{};try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
+  log=d.log||{};prev=d.prev||{};fert=d.fert||{};fprev=d.fprev||{};try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
   if(Array.isArray(d.rooms))rooms=d.rooms;roomOf=d.roomOf||{};if(d.wd!=null)wd=+d.wd;
   try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf));localStorage.setItem('plants-wday',wd)}catch(e){}
   const w=document.getElementById('wd');if(w)w.value=wd;render();
@@ -499,6 +517,7 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull()});
+const saveF=()=>{try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
 let season=(mo>=10||mo<=2)?1:0;
@@ -557,13 +576,37 @@ const W=[['מעט מאוד','מעט','בינוני','הרבה','הרבה מאו�
 const ind=p=>`<div class="ind">${p.m.map((v,i)=>`<div class="iv" title="${lbl[i]}: ${W[i][v-1]}"><span>${lbl[i]}</span><i style="--c:${col[i]}">${[1,2,3,4,5].map(n=>`<b class="${n<=v?'on':''}"></b>`).join('')}</i></div>`).join('')}</div>`;
 const $=s=>document.querySelector(s);
 
+const FG={
+  fol:{name:'צמחי עלווה',short:'עלווה',months:[2,3,4,5,6,7,8,9],how:'דשן נוזלי מאוזן לצמחי בית, בחצי מהריכוז שעל האריזה. פעם בחודש, עם מי ההשקיה.',freq:'פעם בחודש, מרץ עד אוקטובר'},
+  sens:{name:'רגישים לדשן',short:'רגישים',months:[2,3,4,5,6,7,8,9],how:'אותו דשן כללי, ברבע מהריכוז שעל האריזה. פעם בחודש, עם מי ההשקיה. עודף דשן גורם אצלם לקצוות חומים.',freq:'פעם בחודש ברבע ריכוז, מרץ עד אוקטובר'},
+  succ:{name:'סוקולנטים',short:'סוקולנטים',months:[2,5,8],how:'דשן לקקטוסים וסוקולנטים, בחצי מהריכוז שעל האריזה. שלוש פעמים בעונה: מרץ, יוני וספטמבר.',freq:'3 פעמים בעונה: מרץ, יוני, ספטמבר'}};
+const MN=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const firstWd=(y,m)=>{const d=new Date(y,m,1);while(d.getDay()!=wd)d.setDate(d.getDate()+1);return d};
+const fDone=(g,y,m)=>{const v=fert[g];if(!v)return false;const d=new Date(v+'T00:00');return d.getFullYear()==y&&d.getMonth()==m};
+const fNext=g=>{let y=today.getFullYear(),m=today.getMonth();for(let i=0;i<14;i++){if(FG[g].months.includes(m)&&!fDone(g,y,m))return{date:firstWd(y,m),now:i==0};m++;if(m>11){m=0;y++}}return null};
+const inSeason=()=>FG.fol.months.includes(today.getMonth());
+const fDueOn=d=>Object.keys(FG).filter(g=>{if(!FG[g].months.includes(d.getMonth()))return false;if(+firstWd(d.getFullYear(),d.getMonth())!=+d)return false;return !fDone(g,d.getFullYear(),d.getMonth())});
+const dd=d=>d.getDate()+'.'+(d.getMonth()+1);
+function fertBox(){
+  const names=g=>P.filter(p=>p.fg==g).map(p=>p.name).join(', ');
+  const fbtn=g=>fert[g]==fmt(today)
+    ?`<button class="btn w ok" data-fg="${g}" aria-pressed="true" title="לחיצה נוספת מבטלת"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>דושן היום</button>`
+    :`<button class="btn w" data-fg="${g}" aria-pressed="false">דישנתי</button>`;
+  const card=g=>{const n=fNext(g),due=n&&n.now&&inSeason();
+    const when=fert[g]==fmt(today)?'דושן היום':!n?'':due?(+n.date<+today?'החודש, כבר הגיע הזמן':'החודש, ביום '+dn[wd]+' '+dd(n.date)):'הבא: '+MN[n.date.getMonth()]+', יום '+dn[wd]+' '+dd(n.date);
+    return `<div class="fg"><h3>${FG[g].name}</h3><div class="fwhen${due&&fert[g]!=fmt(today)?' due':''}">${when}</div><p class="fhow">${FG[g].how}</p><div class="fpl">${names(g)}</div>${inSeason()||fert[g]==fmt(today)?fbtn(g):''}</div>`};
+  const rules=`<ul class="frules"><li>מדשנים רק על אדמה לחה, לא על אדמה יבשה. הכי נוח: להוסיף את הדשן למי ההשקיה.</li><li>לא מדשנים צמח חולה, או צמח שהועבר לעציץ חדש בחודש האחרון.</li><li>עדיף קצת פחות מדי מאשר יותר מדי: עודף דשן שורף שורשים.</li><li>פעם בכמה חודשים, להשקות בשפע במים נקיים כדי לשטוף מלחים שהצטברו באדמה.</li></ul>`;
+  const grid=`<div class="fgrid">${Object.keys(FG).map(card).join('')}</div>`;
+  if(inSeason()){$('#fert').innerHTML=`<div class="fhead"><h2>דישון</h2><p class="fst">ביום ההשקיה הראשון בכל חודש</p></div>${grid}<details><summary>כללים לדישון</summary>${rules}</details>`}
+  else{const n=fNext('fol');$('#fert').innerHTML=`<div class="fhead"><h2>דישון</h2><p class="fst">לא מדשנים בחורף. הדישון הבא: ${n?'יום '+dn[wd]+' '+dd(n.date)+' ('+MN[n.date.getMonth()]+')':'מרץ'}, לכל שלוש הקבוצות.</p></div><details><summary>הנחיות דישון לכל קבוצה</summary>${grid}${rules}</details>`}
+}
 function week(){
   const cols=[[],[],[],[]];
   const ro=p=>{const v=rOf(p);return v?rooms.indexOf(v):999};
   vis().forEach(p=>{const k=slot(p);if(k<4)cols[k].push(p)});
   cols.forEach(c=>c.sort((a,b)=>ro(a)-ro(b)));
   $('#week').innerHTML=cols.map((c,i)=>{const d=new Date(W0()+i*7*DAY);
-    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small></div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
+    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small>${fDueOn(d).length?`<br><span class="ftag">+ דישון: ${fDueOn(d).map(g=>FG[g].short).join(', ')}</span>`:''}</div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
   const due=vis().filter(p=>slot(p)==0);
   $('#sum').textContent=(rf!='all'?(rf=='none'?'צמחים ללא חדר: ':rf+': '):'')+(due.length?due.length+' צמחים להשקות '+wName()+': '+due.map(p=>p.name).join(', ')+'.':'אין השקיות השבוע.')+(season?' מצב חורף: השקיה ודישון מופחתים.':' מצב אביב–קיץ: עונת צמיחה.');
 }
@@ -575,7 +618,7 @@ function cards(){
     <div class="st ${c}">${t}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
-    <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span>${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
+    <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
     <div class="acts">${wBtn(p)}<button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`};
   if(!list.length){$('#grid').innerHTML='<p>אין צמחים שמתאימים לסינון הזה.</p>';return}
   if(group&&rf=='all'){const keys=[...rooms.filter(r=>list.some(p=>rOf(p)==r)),...(list.some(p=>!rOf(p))?['']:[])];
@@ -584,7 +627,7 @@ function cards(){
 }
 function open(id){
   const p=P.find(x=>x.id==id),[c,t]=status(p);
-  const S=[['תיאור',p.desc],['השקיה',p.water],['תאורה',p.light],['דישון',p.fert],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
+  const S=[['תיאור',p.desc],['השקיה',p.water],['תאורה',p.light],['דישון',FG[p.fg].name+': '+FG[p.fg].how],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
   $('#panel').innerHTML=`<div class="x"><b>${p.name}</b><button id="close">סגירה</button></div>
   <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>
   <div class="logw"><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
@@ -596,9 +639,11 @@ function open(id){
   $('#close').focus();
 }
 function close(){$('#sheet').classList.remove('on')}
-function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();cards()}
+function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();fertBox();cards()}
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');
+  const fgb=e.target.closest('[data-fg]');
+  if(fgb){const g=fgb.dataset.fg;if(fert[g]==fmt(today)){if(fprev[g])fert[g]=fprev[g];else delete fert[g];delete fprev[g]}else{if(fert[g])fprev[g]=fert[g];fert[g]=fmt(today)}saveF();render();return}
   if(w){const id=w.dataset.w;if(log[id]==fmt(today)){const P0=P.find(x=>x.id==id);log[id]=prev[id]&&prev[id]!=fmt(today)?prev[id]:fmt(new Date(today-wk(P0)*7*DAY));delete prev[id]}else{prev[id]=log[id];log[id]=fmt(today)}save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
   if(o){open(o.dataset.o);return}
   if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
