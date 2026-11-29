@@ -191,10 +191,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       <div class="ctl">
       <label class="wdl" for="wd">יום השקיה קבוע<select id="wd"><option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select></label>
       <span class="syncb" id="syncb" data-st="busy" role="status"><i></i><span>מסנכרן…</span></span>
-      <div class="seg" role="group" aria-label="עונה">
-        <button id="s-win" aria-pressed="true">חורף</button>
-        <button id="s-sum" aria-pressed="false">אביב–קיץ</button>
-      </div>
       </div>
     </div>
     <div class="rooms" id="rooms" role="group" aria-label="סינון לפי חדר"></div>
@@ -532,7 +528,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull
 const saveF=()=>{try{localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
-let season=(mo>=10||mo<=2)?1:0;
+let season=(mo>=10||mo<=1)?1:0;
 let filter='all',group=true;try{group=localStorage.getItem('plants-group')!=='0'}catch(e){}
 const RK='plants-rooms-v1',AK='plants-room-of-v1';
 let editIdx=-1;
@@ -687,9 +683,7 @@ document.addEventListener('change',e=>{const nb=e.target.closest('[data-nod]');i
 $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
 document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Enter'){e.preventDefault();renameRoom(editIdx)}else if(e.key=='Escape'){editIdx=-1;roomBar()}return}if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
-const setS=s=>{season=s;$('#s-win').setAttribute('aria-pressed',s==1);$('#s-sum').setAttribute('aria-pressed',s==0);render()};
-$('#s-win').addEventListener('click',()=>setS(1));$('#s-sum').addEventListener('click',()=>setS(0));
-setS(season);
+render();
 pull().then(listen);
 
 }
