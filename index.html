@@ -65,6 +65,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .fert details{margin-top:10px}
 .fert summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .frules{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:#34473b}
+.ftag.fl{background:#9fd3f0}
+.fg.flush{border-color:#9fd3f0}
 .ftag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:#f2c14e;color:#13231a;border-radius:6px;padding:2px 8px}
 .rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .rc{border:1px solid rgba(255,255,255,.35);background:transparent;color:#e6f1e9;border-radius:999px;padding:8px 14px;min-height:44px}
@@ -88,6 +90,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .radd button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#f2f8f3;color:#1d5433;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .roomsel{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);flex:1}
+.ndl{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.ndl input{width:22px;height:22px;accent-color:#2f7a4b}
 .rrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .wdl{display:flex;align-items:center;gap:10px;color:#e6f1e9}
@@ -494,7 +498,8 @@ const DAY=864e5,KEY='plants-watered-v1';
 const today=new Date();today.setHours(0,0,0,0);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10,fitt:3,ghost:10,kalt:12,lime:4,sblue:9,senecio:15};
-let log={},prev={},fert={},fprev={};
+let log={},prev={},fert={},fprev={},nod={};
+try{nod=JSON.parse(localStorage.getItem('plants-nodrain')||'{}')||{}}catch(e){}
 try{fert=JSON.parse(localStorage.getItem('plants-fert')||'{}')||{};fprev=JSON.parse(localStorage.getItem('plants-fprev')||'{}')||{}}catch(e){}
 try{prev=JSON.parse(localStorage.getItem('plants-prev')||'{}')||{}}catch(e){}
 try{log=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -504,9 +509,9 @@ let code='m3ttd4o77yz23y8hnpjd',syncSt='off',lastPush=0,pushT=0,es=null,ready=fa
 const docUrl=()=>DB+code+'.json';
 const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור',off:''}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
 function push(){if(!code||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{lastPush=Date.now();setSt('busy');
-  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,fert,fprev,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
+  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,fert,fprev,nod,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
 function applyDoc(d){if(!d||!d.updated||d.updated<=lastPush)return;
-  log=d.log||{};prev=d.prev||{};fert=d.fert||{};fprev=d.fprev||{};try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
+  log=d.log||{};prev=d.prev||{};fert=d.fert||{};fprev=d.fprev||{};nod=d.nod||{};try{localStorage.setItem('plants-nodrain',JSON.stringify(nod))}catch(e){}try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
   if(Array.isArray(d.rooms))rooms=d.rooms;roomOf=d.roomOf||{};if(d.wd!=null)wd=+d.wd;
   try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf));localStorage.setItem('plants-wday',wd)}catch(e){}
   const w=document.getElementById('wd');if(w)w.value=wd;render();
@@ -517,7 +522,7 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull()});
-const saveF=()=>{try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
+const saveF=()=>{try{localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
 let season=(mo>=10||mo<=2)?1:0;
@@ -586,6 +591,18 @@ const fDone=(g,y,m)=>{const v=fert[g];if(!v)return false;const d=new Date(v+'T00
 const fNext=g=>{let y=today.getFullYear(),m=today.getMonth();for(let i=0;i<14;i++){if(FG[g].months.includes(m)&&!fDone(g,y,m))return{date:firstWd(y,m),now:i==0};m++;if(m>11){m=0;y++}}return null};
 const inSeason=()=>FG.fol.months.includes(today.getMonth());
 const fDueOn=d=>Object.keys(FG).filter(g=>{if(!FG[g].months.includes(d.getMonth()))return false;if(+firstWd(d.getFullYear(),d.getMonth())!=+d)return false;return !fDone(g,d.getFullYear(),d.getMonth())});
+const FLM=[2,5,9];
+const flNext=()=>{let y=today.getFullYear(),m=today.getMonth();for(let i=0;i<14;i++){if(FLM.includes(m)&&!fDone('flush',y,m))return{date:firstWd(y,m),now:i==0};m++;if(m>11){m=0;y++}}return null};
+const flDueOn=d=>FLM.includes(d.getMonth())&&+firstWd(d.getFullYear(),d.getMonth())==+d&&!fDone('flush',d.getFullYear(),d.getMonth());
+function flushBox(){
+  const n=flNext(),doneT=fert.flush==fmt(today),due=n&&n.now;
+  const when=doneT?'נשטף היום':!n?'':due?(+n.date<+today?'החודש, כבר הגיע הזמן':'החודש, ביום '+dn[wd]+' '+dd(n.date)):'הבאה: '+MN[n.date.getMonth()]+', יום '+dn[wd]+' '+dd(n.date);
+  const nd=P.filter(p=>nod[p.id]);
+  const btn=doneT?`<button class="btn w ok" data-fg="flush" aria-pressed="true" title="לחיצה נוספת מבטלת"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>נשטף היום</button>`:due?`<button class="btn w" data-fg="flush" aria-pressed="false">שטפתי</button>`:'';
+  return `<div class="fg flush"><h3>שטיפת מלחים</h3><div class="fwhen${due&&!doneT?' due':''}">${when}</div>
+  <p class="fhow">3 פעמים בשנה: מרץ, יוני ואוקטובר. השקיה איטית ובשפע, בערך פי 2 מנפח העציץ, בכיור או במקלחת. לתת לנקז עד הסוף ולרוקן את התחתית. סוקולנטים: בבוקר, ולא להשקות שוב עד שהאדמה יבשה.</p>
+  <p class="fhow">קרום לבן על האדמה או על שפת העציץ? לשטוף כבר עכשיו, בלי לחכות. בחורף: רק צמחים שאוהבים לחות, לא סוקולנטים.</p>
+  <div class="fpl">${nd.length?'בלי חור ניקוז, לא שוטפים, רק מגרדים את השכבה העליונה: '+nd.map(p=>p.name).join(', '):'עציץ בלי חור ניקוז? מסמנים אותו בכרטיס המלא של הצמח, והוא יוצא מהשטיפה.'}</div>${btn}</div>`}
 const dd=d=>d.getDate()+'.'+(d.getMonth()+1);
 function fertBox(){
   const names=g=>P.filter(p=>p.fg==g).map(p=>p.name).join(', ');
@@ -597,8 +614,9 @@ function fertBox(){
     return `<div class="fg"><h3>${FG[g].name}</h3><div class="fwhen${due&&fert[g]!=fmt(today)?' due':''}">${when}</div><p class="fhow">${FG[g].how}</p><div class="fpl">${names(g)}</div>${inSeason()||fert[g]==fmt(today)?fbtn(g):''}</div>`};
   const rules=`<ul class="frules"><li>מדשנים רק על אדמה לחה, לא על אדמה יבשה. הכי נוח: להוסיף את הדשן למי ההשקיה.</li><li>לא מדשנים צמח חולה, או צמח שהועבר לעציץ חדש בחודש האחרון.</li><li>עדיף קצת פחות מדי מאשר יותר מדי: עודף דשן שורף שורשים.</li><li>פעם בכמה חודשים, להשקות בשפע במים נקיים כדי לשטוף מלחים שהצטברו באדמה.</li></ul>`;
   const grid=`<div class="fgrid">${Object.keys(FG).map(card).join('')}</div>`;
-  if(inSeason()){$('#fert').innerHTML=`<div class="fhead"><h2>דישון</h2><p class="fst">ביום ההשקיה הראשון בכל חודש</p></div>${grid}<details><summary>כללים לדישון</summary>${rules}</details>`}
-  else{const n=fNext('fol');$('#fert').innerHTML=`<div class="fhead"><h2>דישון</h2><p class="fst">לא מדשנים בחורף. הדישון הבא: ${n?'יום '+dn[wd]+' '+dd(n.date)+' ('+MN[n.date.getMonth()]+')':'מרץ'}, לכל שלוש הקבוצות.</p></div><details><summary>הנחיות דישון לכל קבוצה</summary>${grid}${rules}</details>`}
+  const fl=flushBox();
+  if(inSeason()){$('#fert').innerHTML=`<div class="fhead"><h2>דישון ושטיפה</h2><p class="fst">ביום ההשקיה הראשון בכל חודש</p></div>${grid}<div class="fgrid">${fl}</div><details><summary>כללים לדישון</summary>${rules}</details>`}
+  else{const n=fNext('fol');$('#fert').innerHTML=`<div class="fhead"><h2>דישון ושטיפה</h2><p class="fst">לא מדשנים בחורף. הדישון הבא: ${n?'יום '+dn[wd]+' '+dd(n.date)+' ('+MN[n.date.getMonth()]+')':'מרץ'}, לכל שלוש הקבוצות.</p></div><div class="fgrid">${fl}</div><details><summary>הנחיות דישון לכל קבוצה</summary>${grid}${rules}</details>`}
 }
 function week(){
   const cols=[[],[],[],[]];
@@ -606,7 +624,7 @@ function week(){
   vis().forEach(p=>{const k=slot(p);if(k<4)cols[k].push(p)});
   cols.forEach(c=>c.sort((a,b)=>ro(a)-ro(b)));
   $('#week').innerHTML=cols.map((c,i)=>{const d=new Date(W0()+i*7*DAY);
-    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small>${fDueOn(d).length?`<br><span class="ftag">+ דישון: ${fDueOn(d).map(g=>FG[g].short).join(', ')}</span>`:''}</div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
+    return `<div class="day${i?'':' today'}"><div><b>${i==0?(daysTo(0)==0?'היום':'ההשקיה הקרובה'):'בעוד '+wkWord(wkTo(i))}</b><br><small>יום ${dn[wd]} ${d.getDate()}.${d.getMonth()+1}</small>${fDueOn(d).length?`<br><span class="ftag">+ דישון: ${fDueOn(d).map(g=>FG[g].short).join(', ')}</span>`:''}${flDueOn(d)?'<br><span class="ftag fl">+ שטיפת מלחים</span>':''}</div>${c.length?c.map((p,j)=>`${j&&rOf(p)!=rOf(c[j-1])?'<hr class="psep">':''}<button class="pin${i==0&&late(p)?' late':''}" data-o="${p.id}"><img src="${p.img}" alt=""><span>${p.name}<small>${rOf(p)?esc(rOf(p)):'ללא חדר'}</small></span></button>`).join(''):'<span class="empty">אין השקיות</span>'}</div>`}).join('');
   const due=vis().filter(p=>slot(p)==0);
   $('#sum').textContent=(rf!='all'?(rf=='none'?'צמחים ללא חדר: ':rf+': '):'')+(due.length?due.length+' צמחים להשקות '+wName()+': '+due.map(p=>p.name).join(', ')+'.':'אין השקיות השבוע.')+(season?' מצב חורף: השקיה ודישון מופחתים.':' מצב אביב–קיץ: עונת צמיחה.');
 }
@@ -618,7 +636,7 @@ function cards(){
     <div class="st ${c}">${t}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
-    <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
+    <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${nod[p.id]?'<span class="tag warn">בלי ניקוז</span>':''}${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
     <div class="acts">${wBtn(p)}<button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`};
   if(!list.length){$('#grid').innerHTML='<p>אין צמחים שמתאימים לסינון הזה.</p>';return}
   if(group&&rf=='all'){const keys=[...rooms.filter(r=>list.some(p=>rOf(p)==r)),...(list.some(p=>!rOf(p))?['']:[])];
@@ -630,7 +648,7 @@ function open(id){
   const S=[['תיאור',p.desc],['השקיה',p.water],['תאורה',p.light],['דישון',FG[p.fg].name+': '+FG[p.fg].how],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
   $('#panel').innerHTML=`<div class="x"><b>${p.name}</b><button id="close">סגירה</button></div>
   <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>
-  <div class="logw"><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
+  <div class="logw"><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label class="ndl" style="flex-basis:100%"><input type="checkbox" data-nod="${p.id}"${nod[p.id]?' checked':''}> בעציץ אין חור ניקוז</label><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
   <div class="meters">${p.m.map((v,i)=>`<div class="m"><label>${lbl[i]}<span>${W[i][v-1]} · ${v}/5</span></label><div class="track"><i style="width:${v*20}%;background:${col[i]}"></i></div></div>`).join('')}</div>
   <div class="sec hl"><h4>מה רואים בתמונה שלך</h4><p>${p.mine}</p></div>
   ${S.map(([h,x])=>`<div class="sec"><h4>${h}</h4><p>${x}</p></div>`).join('')}`;
@@ -657,7 +675,8 @@ document.addEventListener('click',e=>{
   if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)roomOf[k]=''});saveR();render();return}
   if(e.target.id=='close'||e.target.id=='sheet')close();
 });
-document.addEventListener('change',e=>{const s=e.target.closest('[data-room]');if(!s)return;roomOf[s.dataset.room]=s.value;saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
+document.addEventListener('change',e=>{const nb=e.target.closest('[data-nod]');if(nb){if(nb.checked)nod[nb.dataset.nod]=true;else delete nod[nb.dataset.nod];saveF();render();open(nb.dataset.nod);return}
+  const s=e.target.closest('[data-room]');if(!s)return;roomOf[s.dataset.room]=s.value;saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
 $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
 document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Enter'){e.preventDefault();renameRoom(editIdx)}else if(e.key=='Escape'){editIdx=-1;roomBar()}return}if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
