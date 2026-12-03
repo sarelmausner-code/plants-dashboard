@@ -130,6 +130,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .rh{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:14px 0 -4px;padding-bottom:6px;border-bottom:2px solid var(--leaf2)}
 .rh h2{font-size:26px}
 .rh span{color:var(--mute);font-size:15px}
+.sortbar{margin-top:-6px}.sortbar select.chip{appearance:auto;font:inherit;padding:8px 12px}.chip.dir{display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{background:var(--leaf2);border-color:var(--leaf2);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
@@ -223,6 +224,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
       <button class="chip" data-f="low" aria-pressed="false">מסתדרים באור נמוך</button>
       <button class="chip" data-f="easy" aria-pressed="false">קלים לגידול</button>
       <button class="chip" data-f="pet" aria-pressed="false">לא רעילים לחיות</button>
+    </div>
+    <div class="bar sortbar" role="group" aria-label="מיון">
+      <label for="sortk">מיון:</label>
+      <select class="chip" id="sortk">
+        <option value="due">להשקות קודם</option>
+        <option value="sens">רגישות</option>
+        <option value="light">אור</option>
+        <option value="easy">קלות גידול</option>
+        <option value="thirst">צריכת מים</option>
+        <option value="hum">לחות אוויר</option>
+        <option value="grow">קצב צמיחה</option>
+        <option value="name">שם</option>
+      </select>
+      <button class="chip dir" id="sortd" aria-label="הפוך סדר"></button>
     </div>
     <div class="grid" id="grid"></div>
     <details class="legend"><summary>מקרא: מה אומר כל סולם 1–5</summary><div class="scroll"><table class="stack"><thead><tr><th>פרמטר</th><th>מה נמדד</th><th>1</th><th>5</th><th>האם 5 טוב?</th></tr></thead><tbody>
@@ -583,6 +598,12 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.s
 const mo=today.getMonth();
 let season=(mo>=10||mo<=1)?1:0;
 let filter='all',group=true;try{group=localStorage.getItem('plants-group')!=='0'}catch(e){}
+const SORTS={due:[p=>dueAt(p),'הכי דחוף קודם','הכי פחות דחוף קודם'],sens:[p=>p.m[3],'רגישים קודם','עמידים קודם'],light:[p=>-p.m[1],'צריכים הרבה אור קודם','מסתדרים בפחות אור קודם'],easy:[p=>p.m[4],'קלים קודם','מאתגרים קודם'],thirst:[p=>-p.m[0],'צמאים קודם','חסכוניים במים קודם'],hum:[p=>-p.m[2],'אוהבי לחות קודם','אוהבי אוויר יבש קודם'],grow:[p=>-p.m[5],'מהירים קודם','איטיים קודם'],name:[null,'א–ת','ת–א']};
+let sortK='due',sortDir=1;try{const x=JSON.parse(localStorage.getItem('plants-sort')||'{}');if(SORTS[x.k])sortK=x.k;if(x.d==-1)sortDir=-1}catch(e){}
+const nm=(a,b)=>a.name.localeCompare(b.name,'he');
+const cmp=(a,b)=>{const f=SORTS[sortK][0];const r=f?(f(a)-f(b))||(dueAt(a)-dueAt(b))||nm(a,b):nm(a,b);return r*sortDir};
+function sortUi(){const k=$('#sortk'),d=$('#sortd');if(!k)return;k.value=sortK;d.textContent=(sortDir==1?'↓ ':'↑ ')+SORTS[sortK][sortDir==1?1:2]}
+function saveSort(){try{localStorage.setItem('plants-sort',JSON.stringify({k:sortK,d:sortDir}))}catch(e){}sortUi();cards()}
 const RK='plants-rooms-v1',AK='plants-room-of-v1';
 let editIdx=-1;
 let rooms=['סלון','מטבח','פינת אוכל','חדר שינה','חדר עבודה','מקלחת','מרפסת','כניסה'],roomOf={},rf='all',rmOpen=false;
@@ -698,7 +719,7 @@ function week(){
   $('#sum').textContent=(rf!='all'?(rf=='none'?'צמחים ללא חדר: ':rf+': '):'')+(due.length?due.length+' צמחים להשקות '+wName()+': '+due.map(p=>p.name).join(', ')+'.':'אין השקיות השבוע.')+(season?' מצב חורף: השקיה ודישון מופחתים.':' מצב אביב–קיץ: עונת צמיחה.');
 }
 function cards(){
-  const list=vis().filter(p=>filter=='all'||(filter=='due'&&slot(p)==0)||(filter=='low'&&p.low)||(filter=='easy'&&p.easy)||(filter=='pet'&&p.pet===1)).sort((a,b)=>slot(a)-slot(b)||wk(a)-wk(b));
+  const list=vis().filter(p=>filter=='all'||(filter=='due'&&slot(p)==0)||(filter=='low'&&p.low)||(filter=='easy'&&p.easy)||(filter=='pet'&&p.pet===1)).sort(cmp);
   const card=p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p);
     return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${k?wkTo(k)+'<small>'+(wkTo(k)==1?'שבוע':'שבועות')+'</small>':daysTo(0)==0?'<span class="nw">היום</span>':daysTo(0)+'<small>'+(daysTo(0)==1?'יום':'ימים')+'</small>'}</b></div></div>
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
@@ -728,7 +749,8 @@ function open(id){
   $('#close').focus();
 }
 function close(){$('#sheet').classList.remove('on')}
-function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();fertBox();cards()}
+function render(){if(rf!='all'&&rf!='none'&&!rooms.includes(rf))rf='all';roomBar();week();fertBox();sortUi();cards()}
+document.addEventListener('change',e=>{if(e.target.id=='sortk'){sortK=e.target.value;sortDir=1;saveSort()}});
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');
   const fgb=e.target.closest('[data-fg]');
@@ -738,6 +760,7 @@ document.addEventListener('click',e=>{
   if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
   const rc=e.target.closest('[data-rf]'),rd=e.target.closest('[data-rdel]');
   if(rc){rf=rc.dataset.rf;render();return}
+  if(e.target.closest('#sortd')){sortDir=-sortDir;saveSort();return}
   if(e.target.id=='grp'){group=!group;e.target.setAttribute('aria-pressed',group);try{localStorage.setItem('plants-group',group?'1':'0')}catch(x){}cards();return}
   if(e.target.id=='rmgt'){rmOpen=!rmOpen;roomBar();return}
   const re=e.target.closest('[data-redit]'),rs=e.target.closest('[data-rsave]');
@@ -754,7 +777,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
-const VER='v20261203e';
+const VER='v20261203f';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
