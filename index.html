@@ -94,6 +94,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .roomsel{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);flex:1}
 .ndl{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
 .ndl input{width:22px;height:22px;accent-color:#2f7a4b}
+.mrow{display:flex;flex-direction:column;gap:4px}
+.msel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.msel select{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+.mline{font-size:14px;font-weight:600;color:var(--water)}
 .snrow{display:flex;align-items:center;gap:8px;font-size:14px}
 .gauge{display:inline-flex;gap:2px;flex:none;direction:ltr}
 .gauge i{width:9px;height:12px;border-radius:2px;opacity:.28}
@@ -534,7 +538,8 @@ const DAY=864e5,KEY='plants-watered-v1';
 const today=new Date();today.setHours(0,0,0,0);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const seed={spath:5,cord:2,trad:3,fern:2,piper:5,brachy:9,drac:4,pothos:6,sans:16,kal:2,aloe:10,fitt:3,ghost:10,kalt:12,lime:4,sblue:9,senecio:15,anth:3,croton:5};
-let log={},prev={},fert={},fprev={},nod={};
+let log={},prev={},fert={},fprev={},nod={},moist={};
+try{moist=JSON.parse(localStorage.getItem('plants-moist')||'{}')||{}}catch(e){}
 try{nod=JSON.parse(localStorage.getItem('plants-nodrain')||'{}')||{}}catch(e){}
 try{fert=JSON.parse(localStorage.getItem('plants-fert')||'{}')||{};fprev=JSON.parse(localStorage.getItem('plants-fprev')||'{}')||{}}catch(e){}
 try{prev=JSON.parse(localStorage.getItem('plants-prev')||'{}')||{}}catch(e){}
@@ -545,9 +550,9 @@ let code='m3ttd4o77yz23y8hnpjd',syncSt='off',lastPush=0,pushT=0,es=null,ready=fa
 const docUrl=()=>DB+code+'.json';
 const setSt=v=>{syncSt=v;const b=document.getElementById('syncb');if(!b)return;const t={on:'מסונכרן',busy:'מסנכרן…',err:'אין חיבור',off:''}[v];b.dataset.st=v;b.querySelector('span').textContent=t};
 function push(){if(!code||!ready)return;clearTimeout(pushT);pushT=setTimeout(async()=>{lastPush=Date.now();setSt('busy');
-  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,fert,fprev,nod,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
+  try{const r=await fetch(docUrl(),{method:'PUT',body:JSON.stringify({log,prev,fert,fprev,nod,moist,rooms,roomOf,wd,updated:lastPush})});setSt(r.ok?'on':'err')}catch(e){setSt('err')}},400)}
 function applyDoc(d){if(!d||!d.updated||d.updated<=lastPush)return;
-  log=d.log||{};prev=d.prev||{};fert=d.fert||{};fprev=d.fprev||{};nod=d.nod||{};try{localStorage.setItem('plants-nodrain',JSON.stringify(nod))}catch(e){}try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
+  log=d.log||{};prev=d.prev||{};fert=d.fert||{};fprev=d.fprev||{};nod=d.nod||{};moist=d.moist||{};try{localStorage.setItem('plants-moist',JSON.stringify(moist))}catch(e){}try{localStorage.setItem('plants-nodrain',JSON.stringify(nod))}catch(e){}try{localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}try{localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}P.forEach(p=>{if(!log[p.id])log[p.id]=fmt(new Date(today-seed[p.id]*DAY))});
   if(Array.isArray(d.rooms))rooms=d.rooms;roomOf=d.roomOf||{};if(d.wd!=null)wd=+d.wd;
   try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem(RK,JSON.stringify(rooms));localStorage.setItem(AK,JSON.stringify(roomOf));localStorage.setItem('plants-wday',wd)}catch(e){}
   const w=document.getElementById('wd');if(w)w.value=wd;render();
@@ -558,7 +563,7 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull()});
-const saveF=()=>{try{localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
+const saveF=()=>{try{localStorage.setItem('plants-moist',JSON.stringify(moist));localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
 let season=(mo>=10||mo<=1)?1:0;
@@ -606,7 +611,15 @@ const daysSince=p=>Math.round((today-new Date(log[p.id]+'T00:00'))/DAY);
 const wk=p=>p.wk[season?1:0];
 const wkTxt=w=>w==1?'כל שבוע':w==2?'כל שבועיים':'כל '+w+' שבועות';
 const W0=()=>+today+((wd-today.getDay()+7)%7)*DAY;
-const dueAt=p=>new Date(log[p.id]+'T00:00').getTime()+wk(p)*7*DAY;
+const tsOf=d=>new Date(d+'T00:00').getTime();
+const mVal=p=>{const m=moist[p.id];return m&&m.d&&tsOf(m.d)>=tsOf(log[p.id])?m:null};
+const mEst=p=>{const m=mVal(p);if(!m)return null;const I=wk(p)*7,base=(8-p.sn)/I;let rate=base;
+  const ds=(tsOf(m.d)-tsOf(log[p.id]))/DAY;if(ds>=1&&m.v<8)rate=Math.min(base*3,Math.max(base/3,(8-m.v)/ds));
+  const rem=m.v<=p.sn?0:Math.ceil((m.v-p.sn)/rate);return{due:tsOf(m.d)+rem*DAY,m}};
+const dueAt=p=>{const e=mEst(p);return e?e.due:tsOf(log[p.id])+wk(p)*7*DAY};
+const mLine=p=>{const e=mEst(p);if(!e)return '';const left=Math.max(0,Math.ceil((e.due-today)/DAY));
+  return `<div class="mline">נמדד ${e.m.v} (${e.m.v<=3?'אדום':e.m.v<=7?'ירוק':'כחול'}) ${e.m.d==fmt(today)?'היום':'ב-'+dd(new Date(tsOf(e.m.d)))}. לפי המדידה: ${left==0?'צריך מים עכשיו':'השקיה בעוד כ-'+left+(left==1?' יום':' ימים')}</div>`};
+const mSel=p=>{const m=mVal(p),cur=m&&m.d==fmt(today)?m.v:'';return `<label class="msel">מדידה היום<select data-mo="${p.id}"><option value="">בחר</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${cur==v?' selected':''}>${v} (${v<=3?'אדום':v<=7?'ירוק':'כחול'})</option>`).join('')}</select></label>`};
 const slot=p=>Math.max(0,Math.round((dueAt(p)-W0())/(7*DAY)));
 const late=p=>dueAt(p)<=+today-4*DAY;
 const dn=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -615,7 +628,7 @@ const daysTo=k=>Math.round((W0()+k*7*DAY-today)/DAY);
 const wkTo=k=>Math.max(1,Math.round(daysTo(k)/7));
 const wkWord=n=>n==1?'שבוע':n==2?'שבועיים':n+' שבועות';
 const dLbl=k=>{const d=new Date(W0()+k*7*DAY);return d.getDate()+'.'+(d.getMonth()+1)};
-const status=p=>{const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
+const status=p=>{const e=mEst(p);if(e&&e.due<=+today)return['late','צריך מים עכשיו, לפי המדידה'];const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
 const lbl=['מים','אור','לחות','עמידות','קושי','צמיחה'];
 const col=['var(--water)','var(--sun)','var(--hum)','var(--leaf2)','var(--due)','var(--grow)'];
 const W=[['מעט מאוד','מעט','בינוני','הרבה','הרבה מאוד'],['צל','אור נמוך','בינוני','בהיר','שמש ישירה'],['נמוכה','נמוכה-בינונית','בינונית','גבוהה','גבוהה מאוד'],['רגיש מאוד','רגיש','בינוני','עמיד','עמיד מאוד'],['קל מאוד','קל','בינוני','דורש תשומת לב','מאתגר'],['איטי מאוד','איטי','בינוני','מהיר','מהיר מאוד']];
@@ -676,6 +689,7 @@ function cards(){
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
     <div class="st ${c}">${t}</div>
     ${snRow(p)}
+    <div class="mrow">${mSel(p)}${mLine(p)}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
     <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${nod[p.id]?'<span class="tag warn">בלי ניקוז</span>':''}${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
@@ -690,7 +704,7 @@ function open(id){
   const S=[['תיאור',p.desc],['השקיה',p.water],['מד לחות',snLong(p)],['תאורה',p.light],['דישון',FG[p.fg].name+': '+FG[p.fg].how],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
   $('#panel').innerHTML=`<div class="x"><b>${p.name}</b><button id="close">סגירה</button></div>
   <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>
-  <div class="logw"><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label class="ndl" style="flex-basis:100%"><input type="checkbox" data-nod="${p.id}"${nod[p.id]?' checked':''}> בעציץ אין חור ניקוז</label><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
+  <div class="logw"><div class="mrow" style="flex-basis:100%">${mSel(p)}${mLine(p)}</div><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label class="ndl" style="flex-basis:100%"><input type="checkbox" data-nod="${p.id}"${nod[p.id]?' checked':''}> בעציץ אין חור ניקוז</label><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
   <div class="meters">${p.m.map((v,i)=>`<div class="m"><label>${lbl[i]}<span>${W[i][v-1]} · ${v}/5</span></label><div class="track"><i style="width:${v*20}%;background:${col[i]}"></i></div></div>`).join('')}</div>
   <div class="sec hl"><h4>מה רואים בתמונה שלך</h4><p>${p.mine}</p></div>
   ${S.map(([h,x])=>`<div class="sec"><h4>${h}</h4><p>${x}</p></div>`).join('')}`;
@@ -704,7 +718,7 @@ document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]'),o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');
   const fgb=e.target.closest('[data-fg]');
   if(fgb){const g=fgb.dataset.fg;if(fert[g]==fmt(today)){if(fprev[g])fert[g]=fprev[g];else delete fert[g];delete fprev[g]}else{if(fert[g])fprev[g]=fert[g];fert[g]=fmt(today)}saveF();render();return}
-  if(w){const id=w.dataset.w;if(log[id]==fmt(today)){const P0=P.find(x=>x.id==id);log[id]=prev[id]&&prev[id]!=fmt(today)?prev[id]:fmt(new Date(today-wk(P0)*7*DAY));delete prev[id]}else{prev[id]=log[id];log[id]=fmt(today)}save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
+  if(w){const id=w.dataset.w;if(log[id]!=fmt(today))delete moist[id];if(log[id]==fmt(today)){const P0=P.find(x=>x.id==id);log[id]=prev[id]&&prev[id]!=fmt(today)?prev[id]:fmt(new Date(today-wk(P0)*7*DAY));delete prev[id]}else{prev[id]=log[id];log[id]=fmt(today)}save();render();if($('#sheet').classList.contains('on'))open(w.dataset.w);return}
   if(o){open(o.dataset.o);return}
   if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b==f));cards();return}
   const rc=e.target.closest('[data-rf]'),rd=e.target.closest('[data-rdel]');
@@ -717,14 +731,15 @@ document.addEventListener('click',e=>{
   if(rd){const name=rooms[+rd.dataset.rdel];rooms.splice(+rd.dataset.rdel,1);Object.keys(roomOf).forEach(k=>{if(roomOf[k]==name)roomOf[k]=''});saveR();render();return}
   if(e.target.id=='close'||e.target.id=='sheet')close();
 });
-document.addEventListener('change',e=>{const nb=e.target.closest('[data-nod]');if(nb){if(nb.checked)nod[nb.dataset.nod]=true;else delete nod[nb.dataset.nod];saveF();render();open(nb.dataset.nod);return}
+document.addEventListener('change',e=>{const ms=e.target.closest('[data-mo]');if(ms){const id=ms.dataset.mo;if(ms.value)moist[id]={v:+ms.value,d:fmt(today)};else delete moist[id];saveF();render();if($('#sheet').classList.contains('on'))open(id);return}
+  const nb=e.target.closest('[data-nod]');if(nb){if(nb.checked)nod[nb.dataset.nod]=true;else delete nod[nb.dataset.nod];saveF();render();open(nb.dataset.nod);return}
   const s=e.target.closest('[data-room]');if(!s)return;roomOf[s.dataset.room]=s.value;saveR();render();if($('#sheet').classList.contains('on'))open(s.dataset.room)});
 $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').value.trim();if(v&&!rooms.includes(v)){rooms.push(v);saveR();$('#rnew').value='';render()}});
 document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Enter'){e.preventDefault();renameRoom(editIdx)}else if(e.key=='Escape'){editIdx=-1;roomBar()}return}if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
-const VER='v20261203c';
+const VER='v20261203d';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
