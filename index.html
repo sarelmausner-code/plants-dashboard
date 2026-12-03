@@ -671,7 +671,7 @@ const mVal=p=>{const m=moist[p.id];return m&&m.d&&tsOf(m.d)>=tsOf(log[p.id])?m:n
 const mEst=p=>{const m=mVal(p);if(!m)return null;const I=wk(p)*7,base=(8-p.sn)/I;let rate=base;
   const ds=(tsOf(m.d)-tsOf(log[p.id]))/DAY;if(ds>=1&&m.v<8)rate=Math.min(base*3,Math.max(base/3,(8-m.v)/ds));
   const rem=m.v<=p.sn?0:Math.ceil((m.v-p.sn)/rate);return{due:tsOf(m.d)+rem*DAY,m}};
-const SENS={fern:{thr:40,wet:60},croton:{thr:30,wet:55}};
+const SENS={fern:{thr:18,wet:30,tmp:1},croton:{thr:15,wet:30,tmp:1}};
 let sens={};try{sens=JSON.parse(localStorage.getItem('plants-sens')||'{}')||{}}catch(e){}
 const sRaw=p=>{const x=sens[p.id];return x&&x.soil!=null&&x.ts?x:null};
 const sFresh=x=>Date.now()-x.ts<6*36e5;
@@ -686,7 +686,7 @@ const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:6
   const left=e?Math.max(0,Math.ceil((e.due-today)/DAY)):null;
   const col=x.soil<=c.thr?'var(--due)':'var(--water)';
   const msg=!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
-  return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
+  return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם${c.tmp?' · סף זמני עד כיול':''}</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
   <div class="sv"><span>לחות אדמה <b>${Math.round(x.soil)}%</b></span>${v('t','°','טמפ\'')}${v('rh','%','לחות אוויר')}${v('lux',' lux','אור')}${v('ec',' µS','מוליכות')}</div>
   <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i><u style="right:${c.thr}%"></u></div><div>${msg}</div></div>`};
 const mLine=p=>{const e=mEst(p);if(!e)return '';const left=Math.max(0,Math.ceil((e.due-today)/DAY));
@@ -814,7 +814,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204b';
+const VER='v20261204c';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
