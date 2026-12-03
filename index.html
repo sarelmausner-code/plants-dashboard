@@ -577,7 +577,7 @@ const wBtn=(p,fx)=>done(p)
   ?`<button class="btn w ok" data-w="${p.id}" aria-pressed="true" title="לחיצה נוספת מבטלת"${fx?' style="flex:none"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>הושקה היום</button>`
   :`<button class="btn w" data-w="${p.id}" aria-pressed="false"${fx?' style="flex:none"':''}>השקיתי היום</button>`;
 const snZone=n=>n<=3?'אדום, יבש':'ירוק, לח';
-const snTxt=n=>n==1?'1, תחילת האדום':n==3?'3, סוף האדום':n==4?'4, תחילת הירוק':n+', '+(n<=3?'באדום':'בירוק');
+const snTxt=n=>n+' ('+(n<=3?'אדום':'ירוק')+')';
 const gauge=n=>`<span class="gauge" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<i class="${i<=3?'gr':i<=7?'gg':'gb'}${i==n?' on':''}"></i>`).join('')}</span>`;
 const snRow=p=>`<div class="snrow">${gauge(p.sn)}<span>מד לחות: להשקות ב-${snTxt(p.sn)}</span></div>`;
 const snLong=p=>`להשקות כשהמחוג מגיע ל-${snTxt(p.sn)}. ${p.sn==4?'לא לחכות שיגיע לאדום: הצמח הזה צריך אדמה לחה כל הזמן. ':p.sn==1?'לחכות שהאדמה תהיה יבשה לגמרי, גם בתחתית העציץ. ':''}אחרי השקיה המחוג אמור לעלות ל-7–8. אם הוא נשאר על 9–10 כמה ימים, האדמה רטובה מדי ולא משקים. איך מודדים: תוקעים לשני שלישים מעומק העציץ, באמצע בין הגבעול לדופן, מחכים כדקה, קוראים ומוציאים.`;
@@ -724,7 +724,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);
-const VER='v20261203b';
+const VER='v20261203c';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
