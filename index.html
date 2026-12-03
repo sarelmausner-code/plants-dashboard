@@ -99,6 +99,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .msel select{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
 .mline{font-size:14px;font-weight:600;color:var(--water)}
 .snrow{display:flex;align-items:center;gap:8px;font-size:14px}
+.sens{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--water) 8%,var(--card));font-size:14px;display:flex;flex-direction:column;gap:6px}.sens .sh{display:flex;justify-content:space-between;gap:8px;font-weight:600;color:var(--water)}.sens .sh small{font-weight:400;color:var(--muted,#777)}.sens .sv{display:flex;flex-wrap:wrap;gap:6px 14px}.sens .sv b{font-size:17px}.sens .bar2{height:8px;border-radius:4px;background:var(--sage);position:relative;overflow:hidden}.sens .bar2 i{position:absolute;inset:0 0 0 auto;border-radius:4px}.sens .bar2 u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}.sens.stale{opacity:.75}.sens .wn{color:var(--due)}
 .gauge{display:inline-flex;gap:2px;flex:none;direction:ltr}
 .gauge i{width:9px;height:12px;border-radius:2px;opacity:.28}
 .gauge i.gr{background:#d64541}.gauge i.gg{background:#2f9e5b}.gauge i.gb{background:#2b7fd6}
@@ -607,7 +608,10 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
     if(d&&d.updated)applyDoc(d);else push();setSt('on')}catch(e){setSt('err')}}
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)pull()});
+const sUrl=()=>DB+code+'_s.json';let ess=null;
+async function pullS(){if(!code)return;try{const r=await fetch(sUrl(),{cache:'no-store'});if(!r.ok)return;sens=(await r.json())||{};try{localStorage.setItem('plants-sens',JSON.stringify(sens))}catch(e){}if(!document.querySelector('select:focus')){render();if($('#sheet').classList.contains('on'))open($('#sheet').dataset.id)}}catch(e){}}
+function listenS(){if(ess){ess.close();ess=null}if(!code||!window.EventSource)return;try{ess=new EventSource(sUrl());const h=()=>pullS();ess.addEventListener('put',h);ess.addEventListener('patch',h);ess.onerror=()=>{}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code){pull();pullS()}});
 const saveF=()=>{try{localStorage.setItem('plants-moist',JSON.stringify(moist));localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log));localStorage.setItem('plants-prev',JSON.stringify(prev))}catch(e){}push()};
 const mo=today.getMonth();
@@ -667,7 +671,24 @@ const mVal=p=>{const m=moist[p.id];return m&&m.d&&tsOf(m.d)>=tsOf(log[p.id])?m:n
 const mEst=p=>{const m=mVal(p);if(!m)return null;const I=wk(p)*7,base=(8-p.sn)/I;let rate=base;
   const ds=(tsOf(m.d)-tsOf(log[p.id]))/DAY;if(ds>=1&&m.v<8)rate=Math.min(base*3,Math.max(base/3,(8-m.v)/ds));
   const rem=m.v<=p.sn?0:Math.ceil((m.v-p.sn)/rate);return{due:tsOf(m.d)+rem*DAY,m}};
-const dueAt=p=>{const e=mEst(p);return e?e.due:tsOf(log[p.id])+wk(p)*7*DAY};
+const SENS={fern:{thr:40,wet:60},croton:{thr:30,wet:55}};
+let sens={};try{sens=JSON.parse(localStorage.getItem('plants-sens')||'{}')||{}}catch(e){}
+const sRaw=p=>{const x=sens[p.id];return x&&x.soil!=null&&x.ts?x:null};
+const sFresh=x=>Date.now()-x.ts<6*36e5;
+const sEst=p=>{const x=sRaw(p);if(!x||!sFresh(x))return null;const c=SENS[p.id]||{thr:35,wet:60};const wt=log[p.id]==fmt(today);
+  if(x.soil<=c.thr){if(wt)return null;return{due:+today,x,c}}
+  const ds=daysSince(p);const rate=ds>=1?Math.max((c.wet-x.soil)/ds,1.5):Math.max((c.wet-c.thr)/(wk(p)*7),1.5);
+  return{due:+today+Math.ceil((x.soil-c.thr)/rate)*DAY,x,c}};
+const dueAt=p=>{const s=sEst(p);if(s)return s.due;const e=mEst(p);return e?e.due:tsOf(log[p.id])+wk(p)*7*DAY};
+const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<1?'עכשיו':m<60?'לפני '+m+' דק\'':m<48*60?'לפני '+Math.round(m/60)+' שע\'':'לפני '+Math.round(m/1440)+' ימים'};
+const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:60},f=sFresh(x),e=sEst(p);
+  const v=(k,u,l)=>x[k]==null?'':`<span>${l} <b>${Math.round(x[k]*10)/10}</b>${u}</span>`;
+  const left=e?Math.max(0,Math.ceil((e.due-today)/DAY)):null;
+  const col=x.soil<=c.thr?'var(--due)':'var(--water)';
+  const msg=!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
+  return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
+  <div class="sv"><span>לחות אדמה <b>${Math.round(x.soil)}%</b></span>${v('t','°','טמפ\'')}${v('rh','%','לחות אוויר')}${v('lux',' lux','אור')}${v('ec',' µS','מוליכות')}</div>
+  <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i><u style="right:${c.thr}%"></u></div><div>${msg}</div></div>`};
 const mLine=p=>{const e=mEst(p);if(!e)return '';const left=Math.max(0,Math.ceil((e.due-today)/DAY));
   return `<div class="mline">נמדד ${e.m.v} (${e.m.v<=3?'אדום':e.m.v<=7?'ירוק':'כחול'}) ${e.m.d==fmt(today)?'היום':'ב-'+dd(new Date(tsOf(e.m.d)))}. לפי המדידה: ${left==0?'צריך מים עכשיו':'השקיה בעוד כ-'+left+(left==1?' יום':' ימים')}</div>`};
 const mSel=p=>{const m=mVal(p),cur=m&&m.d==fmt(today)?m.v:'';return `<label class="msel">מדידה היום<select data-mo="${p.id}"><option value="">בחר</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${cur==v?' selected':''}>${v} (${v<=3?'אדום':v<=7?'ירוק':'כחול'})</option>`).join('')}</select></label>`};
@@ -679,7 +700,7 @@ const daysTo=k=>Math.round((W0()+k*7*DAY-today)/DAY);
 const wkTo=k=>Math.max(1,Math.round(daysTo(k)/7));
 const wkWord=n=>n==1?'שבוע':n==2?'שבועיים':n+' שבועות';
 const dLbl=k=>{const d=new Date(W0()+k*7*DAY);return d.getDate()+'.'+(d.getMonth()+1)};
-const status=p=>{const e=mEst(p);if(e&&e.due<=+today)return['late','צריך מים עכשיו, לפי המדידה'];const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
+const status=p=>{const se=sEst(p);if(se&&se.due<=+today)return['late','צריך מים עכשיו, לפי החיישן'];const e=se?null:mEst(p);if(e&&e.due<=+today)return['late','צריך מים עכשיו, לפי המדידה'];const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
 const lbl=['מים','אור','לחות','עמידות','קושי','צמיחה'];
 const col=['var(--water)','var(--sun)','var(--hum)','var(--leaf2)','var(--due)','var(--grow)'];
 const W=[['מעט מאוד','מעט','בינוני','הרבה','הרבה מאוד'],['צל','אור נמוך','בינוני','בהיר','שמש ישירה'],['נמוכה','נמוכה-בינונית','בינונית','גבוהה','גבוהה מאוד'],['רגיש מאוד','רגיש','בינוני','עמיד','עמיד מאוד'],['קל מאוד','קל','בינוני','דורש תשומת לב','מאתגר'],['איטי מאוד','איטי','בינוני','מהיר','מהיר מאוד']];
@@ -739,6 +760,7 @@ function cards(){
     return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${k?wkTo(k)+'<small>'+(wkTo(k)==1?'שבוע':'שבועות')+'</small>':daysTo(0)==0?'<span class="nw">היום</span>':daysTo(0)+'<small>'+(daysTo(0)==1?'יום':'ימים')+'</small>'}</b></div></div>
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
     <div class="st ${c}">${t}</div>
+    ${sBox(p)}
     ${snRow(p)}
     <div class="mrow">${mSel(p)}${mLine(p)}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
@@ -754,7 +776,7 @@ function open(id){
   const p=P.find(x=>x.id==id),[c,t]=status(p);
   const S=[['תיאור',p.desc],['השקיה',p.water],['מד לחות',snLong(p)],['תאורה',p.light],['דישון',FG[p.fg].name+': '+FG[p.fg].how],['טמפרטורה',p.temp],['לחות',p.hum],['עמידות',p.hard],['קצב צמיחה',p.grow],['גיזום',p.prune],['ריבוי',p.prop],['בעיות נפוצות',p.prob],['רעילות',p.tox],['עובדה מעניינת',p.fun]];
   $('#panel').innerHTML=`<div class="x"><b>${p.name}</b><button id="close">סגירה</button></div>
-  <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>
+  <div class="ptop"><img src="${p.img}" alt="${p.name}"><div><h2 id="pname">${p.name}</h2><div class="lat">${p.lat}</div><p>${p.alias}</p><p>השקיה: אביב–קיץ ${wkTxt(p.wk[0])}, חורף ${wkTxt(p.wk[1])}</p><p class="st ${c}">${t}</p></div></div>${sRaw(p)?'<div style="margin:12px 0">'+sBox(p)+'</div>':''}
   <div class="logw"><div class="mrow" style="flex-basis:100%">${mSel(p)}${mLine(p)}</div><span class="rrow" style="flex-basis:100%">חדר ${roomSel(p)}</span><label class="ndl" style="flex-basis:100%"><input type="checkbox" data-nod="${p.id}"${nod[p.id]?' checked':''}> בעציץ אין חור ניקוז</label><label for="dt">השקיה אחרונה:</label><input type="date" id="dt" value="${log[p.id]}" max="${fmt(today)}">${wBtn(p,true)}</div>
   <div class="meters">${p.m.map((v,i)=>`<div class="m"><label>${lbl[i]}<span>${W[i][v-1]} · ${v}/5</span></label><div class="track"><i style="width:${v*20}%;background:${col[i]}"></i></div></div>`).join('')}</div>
   <div class="sec hl"><h4>מה רואים בתמונה שלך</h4><p>${p.mine}</p></div>
@@ -791,8 +813,8 @@ $('#radd').addEventListener('submit',e=>{e.preventDefault();const v=$('#rnew').v
 document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Enter'){e.preventDefault();renameRoom(editIdx)}else if(e.key=='Escape'){editIdx=-1;roomBar()}return}if(e.key=='Escape')close()});
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
-pull().then(listen);
-const VER='v20261204a';
+pull().then(listen);pullS().then(listenS);
+const VER='v20261204b';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
