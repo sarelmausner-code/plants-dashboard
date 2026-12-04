@@ -680,7 +680,8 @@ const sFresh=x=>Date.now()-x.ts<6*36e5;
 const sEst=p=>{const x=sRaw(p);if(!x||!sFresh(x))return null;const c=SENS[p.id]||{thr:35,wet:60};const wt=log[p.id]==fmt(today);
   if(x.soil<=c.thr){if(wt)return null;return{due:+today,x,c}}
   const ds=daysSince(p);const rate=ds>=1?Math.max((c.wet-x.soil)/ds,1.5):Math.max((c.wet-c.thr)/(wk(p)*7),1.5);
-  return{due:+today+Math.ceil((x.soil-c.thr)/rate)*DAY,x,c}};
+  const sch=Math.max(tsOf(log[p.id])+wk(p)*7*DAY,+today+DAY);
+  return{due:Math.min(+today+Math.ceil((x.soil-c.thr)/rate)*DAY,sch),x,c}};
 const dueAt=p=>{const s=sEst(p);if(s)return s.due;const e=mEst(p);return e?e.due:tsOf(log[p.id])+wk(p)*7*DAY};
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<1?'עכשיו':m<60?'לפני '+m+' דק\'':m<48*60?'לפני '+Math.round(m/60)+' שע\'':'לפני '+Math.round(m/1440)+' ימים'};
 const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:60},f=sFresh(x),e=sEst(p);
@@ -817,7 +818,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204g';
+const VER='v20261204h';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
