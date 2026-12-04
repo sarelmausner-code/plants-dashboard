@@ -159,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .st{font-size:15px;font-weight:600}
 .st.ok{color:var(--leaf2)}.st.soon{color:var(--water)}.st.late{color:var(--due)}
 .acts{display:flex;gap:8px;margin-top:auto}
+.moist{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}.moist+.foot{margin-top:0}
 .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}.lastw{font-size:14px;color:var(--muted,#6b6b6b)}
 .btn{flex:1;border:0;border-radius:12px;padding:10px 12px;min-height:44px;font-weight:600}
 .btn.w{background:var(--water);color:#fff}
@@ -764,12 +765,10 @@ function cards(){
     return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${el!=null?(el==0?'<span class="nw">היום</span>':el+'<small>'+(el==1?'יום':'ימים')+'</small>'):k?wkTo(k)+'<small>'+(wkTo(k)==1?'שבוע':'שבועות')+'</small>':daysTo(0)==0?'<span class="nw">היום</span>':daysTo(0)+'<small>'+(daysTo(0)==1?'יום':'ימים')+'</small>'}</b></div></div>
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
     <div class="st ${c}">${t}</div>
-    ${sBox(p)}
-    ${snRow(p)}
-    <div class="mrow">${mSel(p)}${mLine(p)}</div>
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
     <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${nod[p.id]?'<span class="tag warn">בלי ניקוז</span>':''}${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
+    <div class="moist">${sBox(p)}${snRow(p)}<div class="mrow">${mSel(p)}${mLine(p)}</div></div>
     <div class="foot"><div class="lastw">${lastW(p)}</div><div class="acts">${wBtn(p)}<button class="btn o" data-o="${p.id}">כל המידע</button></div></div></div></article>`};
   if(!list.length){$('#grid').innerHTML='<p>אין צמחים שמתאימים לסינון הזה.</p>';return}
   if(group&&rf=='all'){const keys=[...rooms.filter(r=>list.some(p=>rOf(p)==r)),...(list.some(p=>!rOf(p))?['']:[])];
@@ -818,7 +817,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204f';
+const VER='v20261204g';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
