@@ -609,7 +609,7 @@ async function pull(){if(!code)return setSt('off');setSt('busy');
 function listen(){if(es){es.close();es=null}if(!code||!window.EventSource)return;
   try{es=new EventSource(docUrl());const h=()=>pull();es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}}catch(e){}}
 const sUrl=()=>DB+code+'_s.json';let ess=null;
-async function pullS(){if(!code)return;try{const r=await fetch(sUrl(),{cache:'no-store'});if(!r.ok)return;sens=(await r.json())||{};try{localStorage.setItem('plants-sens',JSON.stringify(sens))}catch(e){}if(!document.querySelector('select:focus')){render();if($('#sheet').classList.contains('on'))open($('#sheet').dataset.id)}}catch(e){}}
+async function pullS(){if(!code)return;try{const r=await fetch(sUrl(),{cache:'no-store'});if(!r.ok)return;const nw=(await r.json())||{};for(const k in nw){const o=sens[k];if(nw[k]&&nw[k].soil==null&&o&&o.soil!=null)nw[k]={...o,off:nw[k].ts}}sens=nw;try{localStorage.setItem('plants-sens',JSON.stringify(sens))}catch(e){}if(!document.querySelector('select:focus')){render();if($('#sheet').classList.contains('on'))open($('#sheet').dataset.id)}}catch(e){}}
 function listenS(){if(ess){ess.close();ess=null}if(!code||!window.EventSource)return;try{ess=new EventSource(sUrl());const h=()=>pullS();ess.addEventListener('put',h);ess.addEventListener('patch',h);ess.onerror=()=>{}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code){pull();pullS()}});
 const saveF=()=>{try{localStorage.setItem('plants-moist',JSON.stringify(moist));localStorage.setItem('plants-nodrain',JSON.stringify(nod));localStorage.setItem('plants-fert',JSON.stringify(fert));localStorage.setItem('plants-fprev',JSON.stringify(fprev))}catch(e){}push()};
@@ -685,7 +685,7 @@ const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:6
   const v=(k,u,l)=>x[k]==null?'':`<span>${l} <b>${Math.round(x[k]*10)/10}</b>${u}</span>`;
   const left=e?Math.max(0,Math.ceil((e.due-today)/DAY)):null;
   const col=x.soil<=c.thr?'var(--due)':'var(--water)';
-  const msg=!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
+  const msg=x.off&&f?`<span class="wn">החיישן לא מתקשר עם הגייטוויי. מוצגת המדידה האחרונה</span>`:!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
   return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם${c.tmp?' · סף זמני עד כיול':''}</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
   <div class="sv"><span>לחות אדמה <b>${Math.round(x.soil)}%</b></span>${v('t','°','טמפ\'')}${v('rh','%','לחות אוויר')}${v('lux',' lux','אור')}${v('ec',' µS','מוליכות')}</div>
   <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i><u style="right:${c.thr}%"></u></div><div>${msg}</div></div>`};
@@ -814,7 +814,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204c';
+const VER='v20261204d';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
