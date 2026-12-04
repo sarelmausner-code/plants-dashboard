@@ -159,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-
 .st{font-size:15px;font-weight:600}
 .st.ok{color:var(--leaf2)}.st.soon{color:var(--water)}.st.late{color:var(--due)}
 .acts{display:flex;gap:8px;margin-top:auto}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}.lastw{font-size:14px;color:var(--muted,#6b6b6b)}
 .btn{flex:1;border:0;border-radius:12px;padding:10px 12px;min-height:44px;font-weight:600}
 .btn.w{background:var(--water);color:#fff}
 .btn.w.ok{background:#1f8a4c;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -730,6 +731,7 @@ function flushBox(){
   <p class="fhow">קרום לבן על האדמה או על שפת העציץ? לשטוף כבר עכשיו, בלי לחכות. בחורף: רק צמחים שאוהבים לחות, לא סוקולנטים.</p>
   <div class="fpl">${nd.length?'בלי חור ניקוז, לא שוטפים, רק מגרדים את השכבה העליונה: '+nd.map(p=>p.name).join(', '):'עציץ בלי חור ניקוז? מסמנים אותו בכרטיס המלא של הצמח, והוא יוצא מהשטיפה.'}</div>${btn}</div>`}
 const dd=d=>d.getDate()+'.'+(d.getMonth()+1);
+const lastW=p=>{if(!log[p.id])return 'עוד לא סומנה השקיה';const d=new Date(log[p.id]+'T00:00'),n=daysSince(p);return 'הושקה לאחרונה: '+(n<=0?'היום':n==1?'אתמול':'יום '+dn[d.getDay()]+' '+dd(d)+', לפני '+n+' ימים')};
 function fertBox(){
   const names=g=>P.filter(p=>p.fg==g).map(p=>p.name).join(', ');
   const fbtn=g=>fert[g]==fmt(today)
@@ -766,7 +768,7 @@ function cards(){
     <div class="rrow">חדר ${roomSel(p)}</div>
     ${ind(p)}
     <div class="tags"><span class="tag">השקיה ${wkTxt(wk(p))}</span><span class="tag">צמיחה: ${W[5][p.m[5]-1]}</span><span class="tag">דישון: ${FG[p.fg].short}</span>${nod[p.id]?'<span class="tag warn">בלי ניקוז</span>':''}${p.pet===1?'':p.pet===0?'<span class="tag warn">רעיל לחיות</span>':'<span class="tag">רעילות לא ברורה</span>'}</div>
-    <div class="acts">${wBtn(p)}<button class="btn o" data-o="${p.id}">כל המידע</button></div></div></article>`};
+    <div class="foot"><div class="lastw">${lastW(p)}</div><div class="acts">${wBtn(p)}<button class="btn o" data-o="${p.id}">כל המידע</button></div></div></div></article>`};
   if(!list.length){$('#grid').innerHTML='<p>אין צמחים שמתאימים לסינון הזה.</p>';return}
   if(group&&rf=='all'){const keys=[...rooms.filter(r=>list.some(p=>rOf(p)==r)),...(list.some(p=>!rOf(p))?['']:[])];
     $('#grid').innerHTML=keys.map(k=>{const g=list.filter(p=>rOf(p)==k);return `<div class="rh"><h2>${k?esc(k):'ללא חדר'}</h2><span>${g.length} צמחים</span></div>`+g.map(card).join('')}).join('')}
@@ -814,7 +816,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204d';
+const VER='v20261204e';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
