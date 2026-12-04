@@ -691,7 +691,7 @@ const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:6
   <div class="sv"><span>לחות אדמה <b>${Math.round(x.soil)}%</b></span>${v('t','°','טמפ\'')}${v('rh','%','לחות אוויר')}${v('lux',' lux','אור')}${v('ec',' µS','מוליכות')}</div>
   <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i><u style="right:${c.thr}%"></u></div><div>${msg}</div></div>`};
 const mLine=p=>{const e=mEst(p);if(!e)return '';const left=Math.max(0,Math.ceil((e.due-today)/DAY));
-  return `<div class="mline">נמדד ${e.m.v} (${e.m.v<=3?'אדום':e.m.v<=7?'ירוק':'כחול'}) ${e.m.d==fmt(today)?'היום':'ב-'+dd(new Date(tsOf(e.m.d)))}. לפי המדידה: ${left==0?'צריך מים עכשיו':'השקיה בעוד כ-'+left+(left==1?' יום':' ימים')}</div>`};
+  return `<div class="mline">נמדד ${e.m.v} (${e.m.v<=3?'אדום':e.m.v<=7?'ירוק':'כחול'}) ${e.m.d==fmt(today)?'היום':'ב-'+dd(new Date(tsOf(e.m.d)))}</div>`};
 const mSel=p=>{const m=mVal(p),cur=m&&m.d==fmt(today)?m.v:'';return `<label class="msel">מדידה היום<select data-mo="${p.id}"><option value="">בחר</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${cur==v?' selected':''}>${v} (${v<=3?'אדום':v<=7?'ירוק':'כחול'})</option>`).join('')}</select></label>`};
 const slot=p=>Math.max(0,Math.round((dueAt(p)-W0())/(7*DAY)));
 const late=p=>dueAt(p)<=+today-4*DAY;
@@ -701,7 +701,9 @@ const daysTo=k=>Math.round((W0()+k*7*DAY-today)/DAY);
 const wkTo=k=>Math.max(1,Math.round(daysTo(k)/7));
 const wkWord=n=>n==1?'שבוע':n==2?'שבועיים':n+' שבועות';
 const dLbl=k=>{const d=new Date(W0()+k*7*DAY);return d.getDate()+'.'+(d.getMonth()+1)};
-const status=p=>{const se=sEst(p);if(se&&se.due<=+today)return['late','צריך מים עכשיו, לפי החיישן'];const e=se?null:mEst(p);if(e&&e.due<=+today)return['late','צריך מים עכשיו, לפי המדידה'];const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
+const estOf=p=>{const se=sEst(p);if(se)return{due:se.due,src:'החיישן'};const e=mEst(p);return e?{due:e.due,src:'המדידה'}:null};
+const estLeft=p=>{const e=estOf(p);return e?Math.max(0,Math.ceil((e.due-today)/DAY)):null};
+const status=p=>{const e=estOf(p);if(e){const n=estLeft(p),d=new Date(e.due);if(n==0)return['late','צריך מים עכשיו, לפי '+e.src];return[n<=2?'soon':'ok','לפי '+e.src+': להשקות '+(n==1?'מחר':'בעוד כ-'+n+' ימים')+', יום '+dn[d.getDay()]+' '+dd(d)]}const k=slot(p);return k==0?(late(p)?['late','עבר המועד, להשקות '+wName()]:['soon','להשקות '+wName()]):['ok','השקיה ביום '+dn[wd]+' '+dLbl(k)+', בעוד '+wkWord(wkTo(k))]};
 const lbl=['מים','אור','לחות','עמידות','קושי','צמיחה'];
 const col=['var(--water)','var(--sun)','var(--hum)','var(--leaf2)','var(--due)','var(--grow)'];
 const W=[['מעט מאוד','מעט','בינוני','הרבה','הרבה מאוד'],['צל','אור נמוך','בינוני','בהיר','שמש ישירה'],['נמוכה','נמוכה-בינונית','בינונית','גבוהה','גבוהה מאוד'],['רגיש מאוד','רגיש','בינוני','עמיד','עמיד מאוד'],['קל מאוד','קל','בינוני','דורש תשומת לב','מאתגר'],['איטי מאוד','איטי','בינוני','מהיר','מהיר מאוד']];
@@ -758,8 +760,8 @@ function week(){
 }
 function cards(){
   const list=vis().filter(p=>filter=='all'||(filter=='due'&&slot(p)==0)||(filter=='low'&&p.low)||(filter=='easy'&&p.easy)||(filter=='pet'&&p.pet===1)).sort(cmp);
-  const card=p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p);
-    return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${k?wkTo(k)+'<small>'+(wkTo(k)==1?'שבוע':'שבועות')+'</small>':daysTo(0)==0?'<span class="nw">היום</span>':daysTo(0)+'<small>'+(daysTo(0)==1?'יום':'ימים')+'</small>'}</b></div></div>
+  const card=p=>{const [c,t]=status(p),f=Math.min(daysSince(p)/(wk(p)*7),1),k=slot(p),el=estLeft(p);
+    return `<article class="card"><div class="ph"><img src="${p.img}" alt="${p.name}"><div class="ring" title="${t}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--sage)" stroke-width="6"/><circle class="v" cx="28" cy="28" r="24" fill="none" stroke="var(--${c=='late'?'due':'water'})" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${(1-f)*100} 100"/></svg><b>${el!=null?(el==0?'<span class="nw">היום</span>':el+'<small>'+(el==1?'יום':'ימים')+'</small>'):k?wkTo(k)+'<small>'+(wkTo(k)==1?'שבוע':'שבועות')+'</small>':daysTo(0)==0?'<span class="nw">היום</span>':daysTo(0)+'<small>'+(daysTo(0)==1?'יום':'ימים')+'</small>'}</b></div></div>
     <div class="body"><div><h3>${p.name}</h3><div class="lat">${p.lat}</div></div>
     <div class="st ${c}">${t}</div>
     ${sBox(p)}
@@ -816,7 +818,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261204e';
+const VER='v20261204f';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
