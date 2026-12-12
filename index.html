@@ -677,7 +677,8 @@ const SENS={fern:{thr:18,wet:30,tmp:1},croton:{thr:8,wet:25,tmp:1},spath:{thr:10
 let sens={};try{sens=JSON.parse(localStorage.getItem('plants-sens')||'{}')||{}}catch(e){}
 const sRaw=p=>{const x=sens[p.id];return x&&x.soil!=null&&x.ts?x:null};
 const sFresh=x=>Date.now()-x.ts<6*36e5;
-const sEst=p=>{const x=sRaw(p);if(!x||!sFresh(x))return null;const c=SENS[p.id]||{thr:35,wet:60};const wt=log[p.id]==fmt(today);
+const SENS_WATER=false;
+const sEst=p=>{if(!SENS_WATER)return null;const x=sRaw(p);if(!x||!sFresh(x))return null;const c=SENS[p.id]||{thr:35,wet:60};const wt=log[p.id]==fmt(today);
   if(x.soil<=c.thr){if(wt)return null;return{due:+today,x,c}}
   const ds=daysSince(p);const rate=ds>=1?Math.max((c.wet-x.soil)/ds,1.5):Math.max((c.wet-c.thr)/(wk(p)*7),1.5);
   const sch=Math.max(tsOf(log[p.id])+wk(p)*7*DAY,+today+DAY);
@@ -687,12 +688,12 @@ const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<1?'�
 const sBox=p=>{const x=sRaw(p);if(!x)return '';const c=SENS[p.id]||{thr:35,wet:60},f=sFresh(x),e=sEst(p);
   const v=(k,u,l)=>x[k]==null?'':`<span>${l} <b>${Math.round(x[k]*10)/10}</b>${u}</span>`;
   const left=e?Math.max(0,Math.ceil((e.due-today)/DAY)):null;
-  const col=x.soil<=c.thr?'var(--due)':'var(--water)';
+  const col=SENS_WATER&&x.soil<=c.thr?'var(--due)':'var(--water)';
   const hubTs=Math.max(0,...Object.values(sens).map(v=>v&&(v.off||v.ts)||0)),hubDown=Date.now()-hubTs>40*6e4;
-  const msg=hubDown?`<span class="wn">מאף חיישן לא מגיעים נתונים מ-Home Assistant כבר ${ago(hubTs).replace("לפני ","")}. כנראה המחשב או HA כבויים</span>`:x.off&&f?`<span class="wn">החיישן לא מתקשר עם הגייטוויי. מוצגת המדידה האחרונה</span>`:!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
-  return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם${c.tmp?' · סף זמני עד כיול':''}</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
+  const msg=hubDown?`<span class="wn">מאף חיישן לא מגיעים נתונים מ-Home Assistant כבר ${ago(hubTs).replace("לפני ","")}. כנראה המחשב או HA כבויים</span>`:x.off&&f?`<span class="wn">החיישן לא מתקשר עם הגייטוויי. מוצגת המדידה האחרונה</span>`:!f?`<span class="wn">החיישן לא דיווח ${ago(x.ts).replace('לפני ','')}. כדאי לבדוק סוללה וחיבור</span>`:!SENS_WATER?'':e==null?'הושקה היום, מחכה למדידה הבאה':left==0?`<span class="wn">יבש מתחת ל-${c.thr}%: להשקות עכשיו</span>`:`להשקות כשיירד ל-${c.thr}%, בעוד כ-${left} ${left==1?'יום':'ימים'}`;
+  return `<div class="sens${f?'':' stale'}"><div class="sh"><span>חיישן חכם · מידע בלבד</span><small>${ago(x.ts)}${x.bat!=null?' · סוללה '+Math.round(x.bat)+'%':''}</small></div>
   <div class="sv"><span>לחות אדמה <b>${Math.round(x.soil)}%</b></span>${v('t','°','טמפ\'')}${v('rh','%','לחות אוויר')}${v('lux',' lux','אור')}${v('ec',' µS','מוליכות')}</div>
-  <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i><u style="right:${c.thr}%"></u></div><div>${msg}</div></div>`};
+  <div class="bar2" title="סף השקיה ${c.thr}%"><i style="width:${Math.min(100,x.soil)}%;background:${col}"></i>${SENS_WATER?`<u style="right:${c.thr}%"></u>`:""}</div>${msg?`<div>${msg}</div>`:''}</div>`};
 const mLine=p=>{const e=mEst(p);if(!e)return '';const left=Math.max(0,Math.ceil((e.due-today)/DAY));
   return `<div class="mline">נמדד ${e.m.v} (${e.m.v<=3?'אדום':e.m.v<=7?'ירוק':'כחול'}) ${e.m.d==fmt(today)?'היום':'ב-'+dd(new Date(tsOf(e.m.d)))}</div>`};
 const mSel=p=>{const m=mVal(p),cur=m&&m.d==fmt(today)?m.v:'';return `<label class="msel">מדידה היום<select data-mo="${p.id}"><option value="">בחר</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${cur==v?' selected':''}>${v} (${v<=3?'אדום':v<=7?'ירוק':'כחול'})</option>`).join('')}</select></label>`};
@@ -819,7 +820,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261212a';
+const VER='v20261213a';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
