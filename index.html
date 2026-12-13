@@ -566,7 +566,7 @@ prob:'ייחור שנובל ומשחיר בבסיס: רקבון מעודף מי�
 tox:'המוהל עלול לגרות את העור. גורם לגירוי קל אצל חתולים וכלבים שלועסים אותו.',
 fun:'השם האנגלי Inch plant נובע מהקצב שלו: באביב הוא מתארך בערך אינץ\' בשבוע.',
 mine:'ייחורים טריים באדמה חדשה עם פרלייט. בשבועות הראשונים נורמלי שחלק מהעלים יצנחו, וכמה עלים ישחימו או יתייבשו: הייחור מפנה אנרגיה לשורשים. להסיר עלים וגבעולים יבשים. גבעולים שנוטים החוצה עם רווחים בין העלים מחפשים אור, אז כדאי לקרב אותו לחלון. כשתראה עלים חדשים בקצוות, סימן שהשתרשו. אז אפשר לעבור להשקיה הרגילה ולהתחיל לצבוט קצוות.'},
-{id:'fishb',sn:2,fg:'succ',img:'img/v2/fishb.jpg',name:'קקטוס עצם דג',alias:'פישבון, ריק-רק',lat:'Disocactus anguliger',wk:[1,2],m:[2,4,3,4,2,4],low:0,easy:1,pet:1,
+{id:'fishb',sn:2,fg:'succ',img:'img/v2/fishb.jpg',name:'אפיפיליום זיג זג',alias:'קקטוס עצם דג, פישבון, ריק-רק',lat:'Epiphyllum anguliger (Disocactus anguliger)',wk:[1,2],m:[2,4,3,4,2,4],low:0,easy:1,pet:1,
 desc:'קקטוס של יערות גשם ממקסיקו, שגדל במקור על ענפי עצים. הגבעולים שטוחים ומשוננים בצורת שלד דג, ובהמשך הם משתלשלים.',
 water:'יותר מקקטוס מדברי: להשקות כשה-2–3 ס"מ העליונים יבשים. בחורף פעם בשבועיים בערך. לא להשאיר מים בתחתית.',
 light:'אור בהיר מפוזר ליד חלון. שמש ישירה חזקה מצהיבה ומאדימה את הגבעולים. מתאים מאוד למנורת גידול.',
@@ -910,7 +910,7 @@ document.addEventListener('keydown',e=>{if(e.target.id=='redit'){if(e.key=='Ente
 $('#wd').value=wd;$('#wd').addEventListener('change',e=>{wd=+e.target.value;try{localStorage.setItem('plants-wday',wd)}catch(x){}push();render()});
 render();
 pull().then(listen);pullS().then(listenS);
-const VER='v20261213b';
+const VER='v20261213c';
 async function checkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!=VER)location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
